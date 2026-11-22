@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const W = +(new URLSearchParams(location.search).get('w') || 1080), H = Math.round(W * 16 / 9);
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -178,18 +178,19 @@ const neonO = new THREE.MeshStandardMaterial({ color: '#ffb36b', emissive: '#ff8
 const neonC = new THREE.MeshStandardMaterial({ color: '#9ff', emissive: '#2ee6ff', emissiveIntensity: 1.4 });
 const neonP = new THREE.MeshStandardMaterial({ color: '#e0a0ff', emissive: '#c060ff', emissiveIntensity: 1.4 });
 
+const fgObjs = [];
 const TABLE_TOP = 1.45, TZ0 = 1.25, TZ1 = 2.85;
-const table = S(new THREE.BoxGeometry(7, 0.18, TZ1 - TZ0), metal); table.position.set(0, TABLE_TOP - 0.09, (TZ0 + TZ1) / 2); scene.add(table);
-const tableFront = S(new THREE.BoxGeometry(7, TABLE_TOP - 0.18, 0.1), metalDark); tableFront.position.set(0, (TABLE_TOP - 0.18) / 2, TZ1 - 0.05); scene.add(tableFront);
-const strip = new THREE.Mesh(new THREE.BoxGeometry(7, 0.04, 0.04), neonC); strip.position.set(0, TABLE_TOP - 0.2, TZ1 + 0.01); scene.add(strip);
+const table = S(new THREE.BoxGeometry(7, 0.18, TZ1 - TZ0), metal); table.position.set(0, TABLE_TOP - 0.09, (TZ0 + TZ1) / 2); scene.add(table); fgObjs.push(table);
+const tableFront = S(new THREE.BoxGeometry(7, TABLE_TOP - 0.18, 0.1), metalDark); tableFront.position.set(0, (TABLE_TOP - 0.18) / 2, TZ1 - 0.05); scene.add(tableFront); fgObjs.push(tableFront);
+const strip = new THREE.Mesh(new THREE.BoxGeometry(7, 0.04, 0.04), neonC); strip.position.set(0, TABLE_TOP - 0.2, TZ1 + 0.01); scene.add(strip); fgObjs.push(strip);
 // hazard stripes on table front
 { const c = document.createElement('canvas'); c.width = 1024; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#2a2640'; g.fillRect(0, 0, 1024, 64);
   for (let x = -64; x < 1100; x += 64) { g.fillStyle = '#ffcc33'; g.beginPath(); g.moveTo(x, 64); g.lineTo(x + 32, 64); g.lineTo(x + 64, 0); g.lineTo(x + 32, 0); g.fill(); }
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
-  const hz = new THREE.Mesh(new THREE.PlaneGeometry(7, 0.22), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.6 })); hz.position.set(0, 0.35, TZ1 + 0.002); scene.add(hz); }
+  const hz = new THREE.Mesh(new THREE.PlaneGeometry(7, 0.22), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.6 })); hz.position.set(0, 0.35, TZ1 + 0.002); scene.add(hz); fgObjs.push(hz); }
 // props on table: flasks
 function flask(x, z, col, h) {
-  const g = new THREE.Group(); g.position.set(x, TABLE_TOP, z); scene.add(g);
+  const g = new THREE.Group(); g.position.set(x, TABLE_TOP, z); scene.add(g); fgObjs.push(g); g.userData.prop = true;
   const glass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transmission: 0.9, thickness: 0.2, transparent: true, opacity: 0.5 });
   const liquid = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.2, roughness: 0.2 });
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 32, 24), glass); bulb.position.y = 0.28; g.add(bulb);
@@ -200,7 +201,7 @@ function flask(x, z, col, h) {
 flask(-1.12, 2.5, '#ff3fa4', 0.35); flask(1.15, 2.4, '#7dff4a', 0.5); flask(-2.3, 2.3, '#3fb7ff', 0.25);
 // bubbles from flask (animated)
 const bubbles = []; const bubMat = new THREE.MeshPhysicalMaterial({ color: '#ffd1f0', roughness: 0, transmission: 0.6, transparent: true, opacity: 0.6, emissive: '#ff6fd0', emissiveIntensity: 0.4 });
-for (let i = 0; i < 10; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.04 + (i % 3) * 0.02, 16, 12), bubMat); scene.add(b); bubbles.push({ b, ph: i / 10 }); }
+for (let i = 0; i < 10; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.04 + (i % 3) * 0.02, 16, 12), bubMat); scene.add(b); fgObjs.push(b); b.userData.prop = true; bubbles.push({ b, ph: i / 10 }); }
 
 // back wall
 const wallMat = new THREE.MeshStandardMaterial({ color: '#2d2350', roughness: 0.8, metalness: 0.2 });
@@ -308,5 +309,17 @@ window.renderAt = function (t) {
   camera.lookAt(0, 2.45 + ease(seg(t, 2.6, 3.2)) * 0.35, 0);
   composer.render();
   return true;
+};
+window.renderLayer = function (layer, t) {
+  renderAt(t);
+  mimo.visible = false; const props = scene.children.filter(o => o.userData.prop); props.forEach(o => o.visible = false);
+  const all = scene.children.filter(o => !o.isLight);
+  if (layer === 'bg') { fgObjs.forEach(o => o.visible = false); composer.render(); }
+  else { const bgc = scene.background; scene.background = null; renderer.setClearColor(0x000000, 0);
+    all.forEach(o => o.visible = fgObjs.includes(o) && !o.userData.prop); renderer.render(scene, camera);
+    all.forEach(o => o.visible = true); scene.background = bgc; }
+  fgObjs.forEach(o => o.visible = true); mimo.visible = true;
+  // report where the table top edge projects on screen
+  const v = new THREE.Vector3(0, TABLE_TOP, TZ1).project(camera); return (1 - v.y) / 2 * H;
 };
 window.ready = true;
