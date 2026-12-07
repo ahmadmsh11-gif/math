@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار العلوم – تميم</title>
+<meta name="claude:search" content="اختبار علوم تفاعلي للصف الخامس الابتدائي عن الأنظمة البيئية والتكيفات ودورات الماء والنيتروجين والكربون وطبقات الأرض. يجيب الطالب على ستين سؤالًا من اختيار من متعدد وصح وخطأ وتوصيل وتصنيف، ويرى فورًا هل إجابته صحيحة مع شرح مبسط للحل. صفحة عربية ملونة فيها شريط تقدم ودرجة ونتيجة نهائية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly and encouraging, a teacher sitting beside a 5th grader.
+   IDEA: a nature-trail workbook — each question is a stop on the trail, each answer gets a teacher's note.
+   PICTURE: the quiz itself; a sky band with hills and the sun carries the live score.
+   COLOUR and TYPE: sky blue field, leaf green support, sun yellow accent; Baloo Bhaijaan 2 headings, Tajawal body.
+   LAYOUT: one centred column of question cards, sticky progress, section links in a wrapping row. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f9ff,#0d1b2a);--card:light-dark(#fff,#13263a);--ink:light-dark(#14263b,#e8f1fb);--muted:light-dark(#5a6b80,#9fb3c8);
+  --line:light-dark(#d9e5f2,#25405c);--sky:light-dark(#1f78c8,#3d97e6);--sky-2:light-dark(#4fb0f0,#1d5e96);--leaf:light-dark(#2f9a57,#4cc27a);
+  --sun:#ffb31f;--ok:light-dark(#1f9d55,#46cf80);--ok-bg:light-dark(#e6f7ee,#123a27);--no:light-dark(#d93b3b,#ff7373);--no-bg:light-dark(#fdeaea,#3d1a1d);
+  --note:light-dark(#fff7e3,#2f2714);--chip:light-dark(#eef5fd,#1a3350)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Tajawal",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:"Baloo Bhaijaan 2","Tajawal",sans-serif;line-height:1.15}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* hero */
+.hero{position:relative;background:linear-gradient(180deg,var(--sky) 0%,var(--sky-2) 100%);color:#fff;padding:28px max(5vw,16px) 0;overflow:hidden}
+.hero-in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;position:relative;z-index:1}
+.hero h1{margin:0;font-size:clamp(32px,6vw,48px);text-wrap:balance}
+.hero p{margin:4px 0 0;opacity:.92;font-size:17px}
+.ring{width:128px;height:128px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+.ring .v b{font-family:"Baloo Bhaijaan 2";font-size:34px}
+.ring .v span{font-size:13px;opacity:.9}
+.land{display:block;width:calc(100% + 2*max(5vw,16px));height:90px;margin:10px calc(-1*max(5vw,16px)) 0}
+.sun{position:absolute;top:-40px;left:-40px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#ffe28a 0 35%,var(--sun) 36% 52%,transparent 53%);opacity:.95}
+
+/* sticky bar */
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:860px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.prog{flex:1 1 100%;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--leaf),var(--sun));transition:width .4s}
+.nav{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;padding-bottom:4px;scrollbar-width:thin}
+.nav a{flex:none;font-size:14px;text-decoration:none;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:20px;padding:3px 12px;white-space:nowrap}
+.nav a.done{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:18px}
+.btn{border:1.5px solid var(--sky);background:var(--card);color:var(--sky);border-radius:22px;padding:4px 14px;font-weight:700;cursor:pointer;min-height:40px;font-size:15px}
+.btn.solid{background:var(--sky);color:#fff}
+html{scroll-padding-top:70px}
+
+/* sections */
+main{max-width:860px;margin:0 auto;padding:22px 16px 60px}
+.sec{margin:0 0 34px}
+.sec-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sec-h h2{margin:0;font-size:clamp(22px,3.4vw,28px);color:var(--sky)}
+.sec-h .pts{font-size:14px;color:var(--muted)}
+.sec-h p{flex:1 1 100%;margin:0;color:var(--muted);font-size:16px}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.bank span{background:var(--note);border:1.5px dashed var(--sun);border-radius:18px;padding:1px 12px;font-weight:700;font-size:15px}
+.pic{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px}
+.pic img{width:100%;display:block;border-radius:10px}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.pics figure{margin:0;text-align:center}
+.pics figcaption{font-weight:800;color:var(--sky);margin-top:4px}
+.wc{position:relative}
+.wc b{position:absolute;transform:translate(50%,-50%);width:32px;height:32px;border-radius:50%;background:var(--sun);color:#3a2600;display:grid;place-content:center;font-family:"Baloo Bhaijaan 2";font-size:19px;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fff}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 0 var(--line)}
+.card.ok{border-color:var(--ok)}.card.no{border-color:var(--no)}
+.qt{display:flex;gap:10px;font-weight:700;font-size:18px}
+.qn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--chip);color:var(--sky);display:grid;place-content:center;font-size:15px;font-weight:800;margin-top:1px}
+.card.ok .qn{background:var(--ok);color:#fff}.card.no .qn{background:var(--no);color:#fff}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:8px;text-align:start;min-height:46px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:16px;transition:transform .12s,border-color .12s}
+.opt:hover:not(:disabled){border-color:var(--sky);transform:translateY(-1px)}
+.opt .l{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--sky);color:var(--sky);display:grid;place-content:center;font-weight:800;font-size:14px}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);font-weight:700}.opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--no-bg);border-color:var(--no)}.opt.wrong .l{background:var(--no);border-color:var(--no);color:#fff}
+.opt.dim{opacity:.55}
+.ex{display:none;margin-top:10px;background:var(--note);border-radius:12px;padding:10px 14px;font-size:16px;border-inline-start:4px solid var(--sun)}
+.ex .verdict{font-weight:800;display:block;margin-bottom:2px}
+.ok .ex .verdict{color:var(--ok)}.no .ex .verdict{color:var(--no)}
+.card.show .ex{display:block}
+
+.final{text-align:center;background:linear-gradient(180deg,var(--sky),var(--sky-2));color:#fff;border-radius:22px;padding:28px 18px}
+.final h2{font-size:clamp(28px,5vw,40px);margin:0 0 6px}
+.final p{margin:0 0 14px;font-size:18px}
+.final .btn{background:#fff;border-color:#fff;color:var(--sky)}
+.brk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 16px}
+.brk span{background:rgba(255,255,255,.18);border-radius:16px;padding:2px 12px;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:20;padding:16px}
+.modal.on{display:grid}
+.modal div{background:var(--card);border-radius:18px;padding:20px;max-width:380px;text-align:center}
+.modal p{margin:0 0 14px}
+@media(max-width:600px){.hero-in{grid-template-columns:1fr;justify-items:start}.ring{width:104px;height:104px;position:absolute;left:0;top:-6px}.hero h1{padding-left:110px}.hero p{padding-left:110px}.pics{grid-template-columns:1fr}.opts{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>اختبار العلوم — تميم</h1>
+      <p>الصف الخامس · الفترة الثانية · اختر إجابتك وشوف الشرح مباشرة</p>
+    </div>
+    <div class="ring" aria-live="polite">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="11"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#ffd34d" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .5s"/></svg>
+      <div class="v"><b id="sc">0</b><span>من <span id="tot">60</span></span></div>
+    </div>
+  </div>
+  <svg class="land" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 60 Q150 10 320 50 T650 40 T1000 45 T1200 30 V90 H0Z" fill="#7cc98f"/>
+    <path d="M0 75 Q200 40 420 70 T850 62 T1200 58 V90 H0Z" fill="#3fa565"/>
+    <rect y="84" width="1200" height="6" fill="var(--bg)"/>
+  </svg>
+</header>
+
+<div class="bar"><div class="bar-in">
+  <div class="prog"><i id="pg"></i></div>
+  <nav class="nav" id="nav"></nav>
+</div></div>
+
+<main>
+  <div class="tools"><button class="btn" id="showAll">اعرض كل الحلول (لولي الأمر)</button><button class="btn" id="reset">ابدأ من جديد</button></div>
+  <div id="quiz"></div>
+  <section class="final" id="final">
+    <h2 id="fT">يلا يا بطل!</h2>
+    <p id="fP">جاوب على كل الأسئلة وتظهر نتيجتك هنا.</p>
+    <div class="brk" id="brk"></div>
+    <button class="btn" id="reset2">أعد الاختبار</button>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div><p>متأكد تبغى تمسح كل الإجابات وتبدأ من جديد؟</p><button class="btn solid" id="yes">نعم، ابدأ</button> <button class="btn" id="no">لا</button></div></div>
+
+<script>
+{
+const L=['أ','ب','ج','د','هـ','و','ز','ح'];
+const TF=['صح ✓','خطأ ✗'];
+const S=[
+{id:'mcq',t:'اختر الإجابة الصحيحة',p:'اضغط على الإجابة اللي تشوفها صح.',items:[
+ ['من العوامل اللاحيوية:',['النبات','الطيور','الماء','السمك'],2,'العوامل <b>اللاحيوية</b> هي الأشياء غير الحية مثل الماء والهواء والضوء والتربة ودرجة الحرارة. النبات والطيور والسمك كلها مخلوقات حية، فهي عوامل حيوية.'],
+ ['أيٌّ مما يأتي يُعد من العوامل الحيوية في النظام البيئي؟',['التربة','البكتيريا','الهواء','الضوء'],1,'<b>البكتيريا</b> مخلوقات حية صغيرة جدًا لا نراها بالعين، لذلك هي عامل حيوي. أما التربة والهواء والضوء فأشياء غير حية.'],
+ ['العلاقة التي يستفيد فيها أحد المخلوقين ويتضرر المخلوق الآخر تسمى:',['التعايش','تبادل المنفعة','التطفل','التكافل'],2,'في <b>التطفل</b> يستفيد المتطفل ويتضرر العائل، مثل القُراد الذي يمتص دم الكلب.<br>تذكّر: تبادل المنفعة = الاثنان يستفيدان · التعايش = واحد يستفيد والثاني لا يتضرر · التطفل = واحد يستفيد والثاني يتضرر.'],
+ ['تحوّل الماء من الحالة السائلة إلى الحالة الغازية:',['التكثف','التبخر','الهطول','التجمد'],1,'حرارة الشمس تسخّن الماء فيتحول من سائل إلى <b>بخار ماء</b> (غاز) يصعد للهواء، وهذا هو <b>التبخر</b>.'],
+ ['تحوّل الماء من الحالة الغازية إلى الحالة السائلة:',['التكثف','التبخر','الهطول'],0,'عندما يرتفع بخار الماء ويبرد يتحول إلى قطرات صغيرة تكوّن السحب، وهذا هو <b>التكثف</b>. مثل القطرات التي تظهر على كأس ماء بارد.'],
+ ['العملية المستمرة التي تتضمن تكوين مركبات نيتروجينية داخل التربة هي:',['دورة الماء','دورة النيتروجين','إعادة التدوير','دورة الكربون'],1,'في <b>دورة النيتروجين</b> تحوّل البكتيريا الموجودة في التربة غاز النيتروجين إلى مركبات نيتروجينية تمتصها النباتات لتنمو.'],
+ ['المكان الذي يعيش فيه المخلوق الحي ويحصل منه على الغذاء:',['الموطن','السعة التحملية','التمويه','التكيف التركيبي'],0,'<b>الموطن</b> هو "بيت" المخلوق الحي، يجد فيه الغذاء والماء والمأوى.'],
+ ['تسير الفِيَلة في قطعان لحماية صغارها، يُعد هذا التكيف:',['سلوكيًا','تركيبيًا','تمويهًا','محاكاة'],0,'هذا تصرّف تقوم به الفيلة، وليس جزءًا من جسمها، لذلك هو تكيف <b>سلوكي</b>.<br>قاعدة سهلة: جزء من الجسم = تركيبي · تصرّف = سلوكي.'],
+ ['أيُّ التكيفات الآتية يُعد تكيفًا سلوكيًا؟',['وجود أشواك على النباتات','وجود أغشية بين أصابع الطيور','وجود الزعانف في الأسماك','هجرة الطيور في موسم الشتاء'],3,'<b>الهجرة</b> تصرّف يقوم به الطائر ليهرب من البرد ويجد الغذاء، فهي سلوكية. الأشواك والأغشية والزعانف أجزاء من الجسم، فهي تكيفات تركيبية.'],
+ ['أيُّ التكيفات التالية يُعد تكيفًا تركيبيًا؟',['هجرة الطيور','نشاط الحيوانات ليلًا','أغشية بين أصابع الطيور'],2,'<b>الأغشية بين الأصابع</b> جزء من جسم الطائر (مثل البط) يساعده على السباحة، لذلك هي تكيف تركيبي. الهجرة والنشاط ليلًا سلوكيات.'],
+ ['جميع أفراد النوع الواحد التي تعيش في نظام بيئي:',['الجماعة الحيوية','النظام البيئي','العامل المحدد','السعة التحملية'],0,'<b>الجماعة الحيوية</b> = أفراد من نوع واحد فقط، مثل كل الأرانب في غابة. أما المجتمع الحيوي فيضم جماعات من أنواع مختلفة.'],
+ ['ما الذي يحدث في التعاقب الأولي؟',['يبدأ على صخور جرداء خالية من التربة','يحدث بعد حريق في الغابة مع بقاء التربة','يستغرق وقتًا قصيرًا','لا يحتاج إلى الأنواع الرائدة'],0,'<b>التعاقب الأولي</b> يبدأ في مكان ليس فيه تربة أبدًا (مثل صخور بعد ثوران بركان)، وأول من يعيش هناك الأنواع الرائدة كالأشنات، ويحتاج وقتًا طويلًا.<br>أما الذي يحدث بعد حريق مع بقاء التربة فهو التعاقب الثانوي.'],
+ ['يتكون مجتمع الذروة في التعاقب الأولي من:',['صخور جرداء','أشنات وحزازيات','أشجار كبيرة'],2,'ترتيب التعاقب: صخور جرداء ← أشنات وحزازيات ← أعشاب ← شجيرات ← <b>أشجار كبيرة</b>. آخر مرحلة مستقرة هي مجتمع الذروة.'],
+ ['أيٌّ مما يأتي يُعد من معالم قاع المحيط؟',['التل','الكثبان الرملية','الرصيف القاري','الهضبة'],2,'<b>الرصيف القاري</b> جزء من حافة القارة يمتد تحت ماء المحيط. التل والكثبان الرملية والهضبة من معالم اليابسة.'],
+ ['أعمق مناطق قاع المحيط تسمى:',['ظهر المحيط','الأخاديد البحرية','الرصيف القاري'],1,'<b>الأخاديد البحرية</b> وديان ضيقة وعميقة جدًا في قاع المحيط، وهي أعمق مناطقه. ظهر المحيط سلسلة جبال تحت الماء، والرصيف القاري هو الجزء الضحل.']
+]},
+{id:'tf',t:'صح أم خطأ',p:'هل العبارة صحيحة أم خاطئة؟',tf:1,items:[
+ ['من أشكال الهطول: المطر والثلج والبَرَد.',0,'الهطول هو الماء الذي يسقط من السحب، ويكون على شكل <b>مطر أو ثلج أو بَرَد</b>.'],
+ ['تتغير الأنظمة البيئية بسبب الزلازل والفيضانات والبراكين.',0,'الكوارث الطبيعية تغيّر الأنظمة البيئية بسرعة، وبعدها يبدأ التعاقب.'],
+ ['في علاقة التعايش يستفيد أحد المخلوقين الحيين ولا يتضرر الآخر.',0,'هذا هو تعريف <b>التعايش</b>، مثل طائر يبني عشه على شجرة: الطائر يستفيد والشجرة لا تتضرر.'],
+ ['هجرة الطيور في موسم الشتاء تُعد تكيفًا تركيبيًا.',1,'خطأ، لأن الهجرة <b>تصرّف</b>، فهي تكيف <b>سلوكي</b> وليست تركيبية.'],
+ ['جميع أنواع البكتيريا الموجودة في التربة تُلحق الضرر بالنباتات.',1,'خطأ، فكثير من البكتيريا <b>مفيدة</b>، مثل البكتيريا التي تثبّت النيتروجين في التربة لتستفيد منه النباتات، والبكتيريا التي تحلل بقايا المخلوقات.'],
+ ['الأنواع المهددة بالانقراض هي أنواع قليلة العدد وتواجه خطر الاختفاء.',0,'صحيح، عددها قليل جدًا وقد تختفي إذا لم نحمِها.'],
+ ['عندما يموت آخر مخلوق من النوع يصبح هذا النوع منقرضًا.',0,'صحيح، <b>الانقراض</b> يعني موت آخر فرد من النوع، ولا يعود هذا النوع أبدًا، مثل الديناصورات.'],
+ ['القشرة الأرضية هي أعمق طبقات الأرض وأكثرها حرارة.',1,'خطأ، القشرة هي الطبقة <b>الخارجية</b> وهي الأبرد والأقل سمكًا. الأعمق والأكثر حرارة هو <b>اللب الداخلي</b>.<br>الترتيب من الخارج: القشرة ← الستار ← اللب الخارجي ← اللب الداخلي.'],
+ ['اللب الخارجي للأرض نطاق صلب.',1,'خطأ، اللب الخارجي <b>سائل</b> (فلزات منصهرة). اللب <b>الداخلي</b> هو الصلب.'],
+ ['تشمل دورة الماء: التبخر والتكثف والهطول والتجمع.',0,'صحيح، هذه هي مراحل دورة الماء الأربع، وتتكرر باستمرار.']
+]},
+{id:'fill',t:'أكمل الفراغ',p:'اختر الكلمة المناسبة من الصندوق لتكمل الجملة.',bank:['مجتمع الذروة','الجماعة الحيوية','الستار','التعاقب الثانوي','التمويه','الدُّبال','التكافل','الغلاف الحيوي'],items:[
+ ['جميع أفراد نوع واحد من المخلوقات الحية في منطقة معينة تشكّل ______.',1,'أفراد من <b>نوع واحد</b> في مكان واحد = جماعة حيوية.'],
+ ['طبقة لدنة من الصخور الحارة تقع تحت القشرة الأرضية تسمى ______.',2,'<b>الستار</b> هو أسمك طبقات الأرض، يقع تحت القشرة مباشرة، وصخوره حارة لدنة تتحرك ببطء.'],
+ ['المجتمع الحيوي المستقر الذي ينتج في المرحلة الأخيرة من التعاقب يسمى ______.',0,'<b>مجتمع الذروة</b> هو آخر مرحلة في التعاقب، ويبقى مستقرًا لفترة طويلة.'],
+ ['تبادل المنفعة والتعايش نوعان مختلفان من علاقات ______.',6,'<b>التكافل</b> علاقة يعيش فيها نوعان معًا عن قرب، وأنواعه: تبادل المنفعة والتعايش والتطفل.'],
+ ['السماد الذي يُصنع من النباتات والحيوانات الميتة يسمى ______.',5,'<b>الدُّبال</b> مادة داكنة تتكون من تحلل بقايا النباتات والحيوانات، وتجعل التربة غنية ومفيدة للنباتات.'],
+ ['الجزء من الأرض الذي تعيش فيه جميع المخلوقات الحية يسمى ______.',7,'<b>الغلاف الحيوي</b> يشمل كل مكان فيه حياة: اليابسة والماء والهواء القريب من سطح الأرض.'],
+ ['تمتزج بعض الحيوانات في بيئاتها باستعمال ______.',4,'<b>التمويه</b> لون أو شكل يشبه البيئة المحيطة فيخفي الحيوان عن أعدائه، مثل الحرباء والدب القطبي الأبيض.'],
+ ['تكوُّن مجتمع جديد بدل مجتمع سابق قائم يسمى ______.',3,'<b>التعاقب الثانوي</b> يحدث في مكان كان فيه مجتمع حيوي ثم تغيّر (بسبب حريق أو فيضان) مع بقاء التربة.']
+]},
+{id:'term',t:'المصطلح العلمي',p:'ما المصطلح المناسب لكل عبارة؟',bank:['المياه السطحية','دورة الكربون','النظام البيئي'],items:[
+ ['يتشكل من المخلوقات الحية والأشياء غير الحية وتفاعلاتها معًا في بيئة معينة.',2,'<b>النظام البيئي</b> = عوامل حيوية + عوامل لاحيوية + التفاعل بينها.'],
+ ['مياه تتجمع فوق سطح الأرض.',0,'<b>المياه السطحية</b> مثل الأنهار والبحيرات والبرك. أما المياه تحت الأرض فهي المياه الجوفية.'],
+ ['انتقال الكربون بين المخلوقات الحية وغيرها بشكل مستمر.',1,'في <b>دورة الكربون</b> تأخذ النباتات ثاني أكسيد الكربون من الهواء، وتعيده الحيوانات والنباتات للهواء بالتنفس.']
+]},
+{id:'match',t:'صِل المصطلح بتعريفه',p:'اختر التعريف الصحيح لكل مصطلح.',bank:['عملية تغيّر النظام البيئي إلى نظام بيئي جديد ومختلف','المكان الذي يعيش فيه المخلوق الحي','المعالم الطبيعية لسطح الأرض','علاقة يستفيد فيها أحد المخلوقين ولا يتضرر الآخر','سلسلة جبلية طويلة تحت الماء','خواص تركيبية وسلوكية تساعد المخلوق الحي على البقاء في بيئته'],noBank:1,items:[
+ ['الموطن',1,'<b>الموطن</b> = المكان الذي يعيش فيه المخلوق الحي.'],
+ ['التعايش',3,'<b>التعايش</b> = واحد يستفيد والثاني لا يستفيد ولا يتضرر.'],
+ ['ظهر المحيط',4,'<b>ظهر المحيط</b> سلسلة جبال طويلة في قاع المحيط، تتكون عندما تتباعد الصفائح.'],
+ ['التكيفات',5,'<b>التكيفات</b> نوعان: تركيبية (في الجسم) وسلوكية (تصرفات)، وكلها تساعد المخلوق على البقاء.'],
+ ['التعاقب',0,'<b>التعاقب</b> = تغيّر النظام البيئي مع الوقت إلى نظام جديد، وهو أولي أو ثانوي.'],
+ ['التضاريس',2,'<b>التضاريس</b> هي شكل سطح الأرض: جبال وسهول وهضاب ووديان.']
+]},
+{id:'adapt',t:'صنّف التكيفات',p:'هل هو تكيف تركيبي (جزء من الجسم) أم سلوكي (تصرّف)؟',opts:['تكيف تركيبي','تكيف سلوكي'],items:[
+ ['خُف الجمل',0,'<b>تركيبي</b>: الخف جزء من جسم الجمل، عريض ليمنعه من الغوص في الرمل.'],
+ ['تنقّل الذئاب في مجموعات',1,'<b>سلوكي</b>: تصرّف تقوم به الذئاب لتصطاد معًا وتحمي نفسها.'],
+ ['هجرة الطيور',1,'<b>سلوكي</b>: الطيور تنتقل لمكان أدفأ فيه غذاء.'],
+ ['لون الفرو',0,'<b>تركيبي</b>: اللون صفة في جسم الحيوان، وقد يساعده على التمويه أو الدفء.']
+]},
+{id:'factor',t:'صنّف العوامل',p:'هل هو عامل حيوي (حي) أم لاحيوي (غير حي)؟',opts:['عامل حيوي','عامل لاحيوي'],items:[
+ ['الماء',1,'<b>لاحيوي</b>: الماء ليس مخلوقًا حيًا، لكن كل المخلوقات تحتاجه.'],
+ ['النبات',0,'<b>حيوي</b>: النبات مخلوق حي ينمو ويتغذى ويتكاثر.'],
+ ['درجة الحرارة',1,'<b>لاحيوي</b>: الحرارة ليست شيئًا حيًا.'],
+ ['الحيوان',0,'<b>حيوي</b>: الحيوان مخلوق حي.']
+]},
+{id:'water',t:'دورة الماء',p:'ما اسم كل مرحلة مرقّمة في الصورة؟',img:'water',opts:['تبخر','تكاثف','هطول','تجمع'],items:[
+ ['المرحلة رقم ١ (عند السحب في الأعلى)',1,'<b>تكاثف</b>: بخار الماء يبرد في الأعلى ويتحول إلى قطرات تكوّن السحب.'],
+ ['المرحلة رقم ٢ (عند قطرات المطر)',2,'<b>هطول</b>: القطرات تكبر وتثقل فتسقط على شكل مطر أو ثلج أو برد.'],
+ ['المرحلة رقم ٣ (عند الماء في الأسفل)',3,'<b>تجمع</b>: الماء يتجمع في الأنهار والبحار والمحيطات وتحت الأرض.'],
+ ['المرحلة رقم ٤ (عند البخار الصاعد من الماء)',0,'<b>تبخر</b>: الشمس تسخّن الماء فيتحول إلى بخار ويصعد، وتبدأ الدورة من جديد.']
+]},
+{id:'cycles',t:'تأمّل الشكلين',p:'انظر إلى الشكلين (أ) و(ب) ثم أجب.',imgs:[['nitrogen','(أ)'],['carbon','(ب)']],items:[
+ ['يمثل الشكل (أ) دورة:',['الماء','النيتروجين','الكربون'],1,'في الشكل (أ) غاز <b>النيتروجين</b> ينتقل من الهواء إلى التربة بمساعدة البرق والبكتيريا ثم إلى النباتات.'],
+ ['يمثل الشكل (ب) دورة:',['الماء','النيتروجين','الكربون'],2,'في الشكل (ب) <b>ثاني أكسيد الكربون</b> ينتقل بين الشجرة والأرنب والهواء، فهي دورة <b>الكربون</b>.'],
+ ['ما المخلوقات الحية التي تساعد على تثبيت النيتروجين في التربة؟',['الفطريات','البكتيريا','الديدان'],1,'<b>البكتيريا</b> في التربة وفي جذور بعض النباتات تحوّل غاز النيتروجين إلى مركبات تستفيد منها النباتات.'],
+ ['ما العملية التي يمتص النبات خلالها ثاني أكسيد الكربون من الهواء؟',['التنفس','البناء الضوئي','التبخر'],1,'في <b>البناء الضوئي</b> يستخدم النبات ضوء الشمس والماء وثاني أكسيد الكربون ليصنع غذاءه ويطلق الأكسجين. أما في التنفس فيُطلق ثاني أكسيد الكربون.']
+]},
+{id:'plates',t:'حركة الصفائح الأرضية',p:'حدّد نوع حركة الصفائح في كل شكل (انتبه لاتجاه الأسهم).',imgs:[['plate1','الشكل (١)'],['plate2','الشكل (٢)']],opts:['تباعد','تقارب'],items:[
+ ['الشكل (١)',0,'الأسهم تتجه <b>بعيدًا</b> عن بعضها، فالصفيحتان <b>تتباعدان</b>، وتصعد الصهارة من الأسفل فتتكون قشرة جديدة وظهر المحيط.'],
+ ['الشكل (٢)',1,'الأسهم تتجه <b>نحو</b> بعضها، فالصفيحتان <b>تتقاربان</b> وتتصادمان، فترتفع الصخور وتتكون <b>الجبال</b>.']
+]}
+];
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const KEY='tamim-science-quiz-v1';
+let ans={};try{ans=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let showAll=false;
+const all=[];S.forEach(s=>s.items.forEach((it,i)=>all.push(s.id+'-'+i)));
+const total=all.length;
+const optsOf=(s,it)=>s.tf?TF:Array.isArray(it[1])?it[1]:(s.opts||s.bank);
+const correctOf=(s,it)=>Array.isArray(it[1])?it[2]:it[1];
+const exOf=(s,it)=>Array.isArray(it[1])?it[3]:it[2];
+const img=(n,c)=>`<figure><div class="pic"><img src="img/${n}.jpg" alt="${c}"></div><figcaption>${c}</figcaption></figure>`;
+const wcPins=[[22,18,1],[39,59,2],[57,90,3],[90,52,4]];
+document.getElementById('quiz').innerHTML=S.map((s,si)=>`
+<section class="sec" id="${s.id}">
+ <div class="sec-h"><h2>${AR(si+1)}. ${s.t}</h2><span class="pts">${AR(s.items.length)} ${s.items.length>10||s.items.length<3?'درجة':'درجات'}</span><p>${s.p}</p></div>
+ ${s.bank&&!s.noBank?`<div class="bank">${s.bank.map(b=>`<span>${b}</span>`).join('')}</div>`:''}
+ ${s.img?`<div class="pic wc"><img src="img/${s.img}.jpg" alt="دورة الماء">${wcPins.map(p=>`<b style="right:${100-p[0]}%;top:${p[1]}%">${AR(p[2])}</b>`).join('')}</div>`:''}
+ ${s.imgs?`<div class="pics">${s.imgs.map(x=>img(x[0],x[1])).join('')}</div>`:''}
+ ${s.items.map((it,i)=>{const id=s.id+'-'+i,o=optsOf(s,it);return `<div class="card" id="c-${id}">
+  <div class="qt"><span class="qn">${AR(i+1)}</span><span>${it[0]}</span></div>
+  <div class="opts">${o.map((x,k)=>`<button class="opt" data-q="${id}" data-k="${k}"><span class="l">${L[k]}</span><span>${x}</span></button>`).join('')}</div>
+  <div class="ex"><span class="verdict"></span>${exOf(s,it)}</div></div>`}).join('')}
+</section>`).join('');
+document.getElementById('nav').innerHTML=S.map((s,i)=>`<a href="#${s.id}" id="n-${s.id}">${AR(i+1)}. ${s.t}</a>`).join('');
+const find=id=>{const [sid,i]=id.split('-');const s=S.find(x=>x.id===sid);return [s,s.items[+i]]};
+const praise=['أحسنت! 🎉','ممتاز يا تميم!','إجابة صحيحة 👏','رائع!','برافو!'];
+function paint(id){
+  const [s,it]=find(id),c=document.getElementById('c-'+id),r=correctOf(s,it),a=ans[id],has=a!==undefined;
+  c.classList.remove('ok','no','show');
+  c.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.k;b.className='opt';b.disabled=has||showAll;
+    if(has||showAll){if(k===r)b.classList.add('right');else if(k===a)b.classList.add('wrong');else b.classList.add('dim')}});
+  if(has){c.classList.add(a===r?'ok':'no','show');c.querySelector('.verdict').textContent=a===r?praise[(id.length+a)%praise.length]:'ليست صحيحة — الإجابة الصحيحة: '+optsOf(s,it)[r]}
+  else if(showAll){c.classList.add('show');c.querySelector('.verdict').textContent='الإجابة: '+optsOf(s,it)[r]}
+}
+function score(){
+  let ok=0,n=0;const per={};
+  S.forEach(s=>{per[s.id]=[0,0];s.items.forEach((it,i)=>{const a=ans[s.id+'-'+i];if(a!==undefined){n++;per[s.id][1]++;if(a===correctOf(s,it)){ok++;per[s.id][0]++}}})});
+  document.getElementById('sc').textContent=AR(ok);document.getElementById('tot').textContent=AR(total);
+  document.getElementById('arc').style.strokeDashoffset=326.7*(1-ok/total);
+  document.getElementById('pg').style.width=(n/total*100)+'%';
+  S.forEach(s=>document.getElementById('n-'+s.id).classList.toggle('done',per[s.id][1]===s.items.length));
+  const fT=document.getElementById('fT'),fP=document.getElementById('fP'),brk=document.getElementById('brk');
+  if(n<total){fT.textContent='يلا يا بطل!';fP.textContent=`جاوبت ${AR(n)} من ${AR(total)} سؤالًا — كمّل وتظهر نتيجتك النهائية هنا.`;brk.innerHTML='';return}
+  const pct=ok/total;
+  fT.textContent=pct>=.9?'ممتاز يا تميم! 🌟':pct>=.75?'شغل حلو يا تميم! 👍':pct>=.5?'جيد، وتقدر أحسن! 💪':'لا بأس، نراجع ونحاول مرة ثانية 📚';
+  fP.textContent=`درجتك ${AR(ok)} من ${AR(total)}. راجع الأسئلة الحمراء واقرأ شرحها.`;
+  brk.innerHTML=S.map(s=>`<span>${s.t}: ${AR(per[s.id][0])}/${AR(s.items.length)}</span>`).join('');
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}}
+document.getElementById('quiz').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  const id=b.dataset.q;if(ans[id]!==undefined)return;
+  ans[id]=+b.dataset.k;save();paint(id);score();
+});
+document.getElementById('showAll').addEventListener('click',e=>{showAll=!showAll;e.target.textContent=showAll?'إخفاء الحلول':'اعرض كل الحلول (لولي الأمر)';e.target.classList.toggle('solid',showAll);all.forEach(paint)});
+const modal=document.getElementById('modal');
+const openM=()=>modal.classList.add('on');
+document.getElementById('reset').addEventListener('click',openM);
+document.getElementById('reset2').addEventListener('click',openM);
+document.getElementById('no').addEventListener('click',()=>modal.classList.remove('on'));
+document.getElementById('yes').addEventListener('click',()=>{ans={};save();showAll=false;const b=document.getElementById('showAll');b.textContent='اعرض كل الحلول (لولي الأمر)';b.classList.remove('solid');all.forEach(paint);score();modal.classList.remove('on');window.scrollTo({top:0,behavior:'smooth'})});
+all.forEach(paint);score();
+}
+</script>
+</body>
+</html>
