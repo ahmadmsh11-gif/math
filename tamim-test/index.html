@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اختبار العلوم – تميم</title>
+<style>
+  @page { size: A4; margin: 12mm 12mm 14mm 12mm; }
+  :root{
+    --ink:#1f2a44; --muted:#5b6785; --brand:#2a6fdb; --brand-soft:#e8f0fd;
+    --accent:#f2994a; --accent-soft:#fff3e8; --line:#c9d3e6; --ok:#1e9e6a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans Arabic","Noto Naskh Arabic",sans-serif;color:var(--ink);font-size:13.2pt;line-height:1.75;background:#fff}
+  .page{max-width:186mm;margin:0 auto}
+  h1,h2,.kufi{font-family:"Noto Kufi Arabic","Noto Sans Arabic",sans-serif}
+
+  /* ---------- Header ---------- */
+  .cover{border:2.5px solid var(--brand);border-radius:16px;padding:12px 18px 14px;margin-bottom:14px;
+    background:linear-gradient(135deg,#f4f8ff 0%,#fff 60%)}
+  .cover-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .cover h1{margin:0;font-size:21pt;color:var(--brand);line-height:1.4}
+  .cover .sub{color:var(--muted);font-size:11.5pt;margin-top:2px}
+  .score{border:2px solid var(--accent);border-radius:14px;min-width:120px;text-align:center;padding:4px 10px;background:var(--accent-soft)}
+  .score .lbl{font-size:10pt;color:var(--muted)}
+  .score .val{font-family:"Noto Kufi Arabic";font-size:15pt;font-weight:700;color:var(--accent);letter-spacing:1px}
+  .info{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;margin-top:10px}
+  .info div{border-bottom:1.5px dashed var(--line);padding:2px 4px;font-size:12pt}
+  .info b{color:var(--brand)}
+  .tips{margin-top:10px;font-size:10.5pt;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+
+  /* ---------- Sections ---------- */
+  .q{border:1.5px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden}
+  .row,.def,.term,tr,.fig,.water,.bank{break-inside:avoid;page-break-inside:avoid}
+  .q-head + .q-body{break-before:avoid}
+  .q.flow{break-inside:auto;page-break-inside:auto}
+  .q-head{display:flex;justify-content:space-between;align-items:center;background:var(--brand-soft);padding:6px 14px;border-bottom:1.5px solid var(--line);break-after:avoid}
+  .q-head h2{margin:0;font-size:13.5pt;color:var(--brand);font-weight:700}
+  .q-head h2 .n{display:inline-block;background:var(--brand);color:#fff;border-radius:8px;padding:0 10px;margin-left:8px;font-size:11.5pt}
+  .marks{font-size:10.5pt;background:#fff;border:1.5px solid var(--brand);color:var(--brand);border-radius:20px;padding:0 10px;white-space:nowrap}
+  .q-body{padding:8px 14px 10px}
+
+  .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+    background:var(--accent);color:#fff;font-size:10.5pt;font-weight:700;margin-left:8px;flex:none;line-height:1}
+
+  /* MCQ */
+  .mcq{padding:6px 0 8px;border-bottom:1px dashed var(--line);break-inside:avoid;page-break-inside:avoid}
+  .mcq:last-child{border-bottom:none}
+  .mcq .stem{display:flex;align-items:flex-start;font-weight:600}
+  .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:5px;padding-right:32px}
+  .opts.two{grid-template-columns:repeat(2,1fr)}
+  .opts.three{grid-template-columns:repeat(3,1fr)}
+  .opt{border:1.3px solid var(--line);border-radius:20px;padding:1px 10px;font-size:12pt;display:flex;align-items:center;gap:6px}
+  .opt .l{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.4px solid var(--brand);border-radius:50%;color:var(--brand);font-size:9.5pt;font-weight:700;flex:none;line-height:1}
+
+  /* lists */
+  .row{display:flex;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .txt{flex:1}
+  .tf{flex:none;width:58px;height:30px;border:1.6px solid var(--brand);border-radius:8px;margin-right:10px}
+  .blank{display:inline-block;min-width:150px;border-bottom:1.6px dotted var(--ink);margin:0 4px;height:1.2em;vertical-align:baseline}
+
+  .bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:2px 0 8px}
+  .bank span{background:var(--accent-soft);border:1.5px solid var(--accent);color:#9a4c0c;border-radius:20px;padding:1px 14px;font-weight:600;font-size:12pt}
+
+  table{width:100%;border-collapse:separate;border-spacing:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+  th{background:var(--brand-soft);color:var(--brand);font-family:"Noto Kufi Arabic";font-size:12pt;padding:5px 8px;border-bottom:1.5px solid var(--line)}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  td + td, th + th{border-right:1px solid var(--line)}
+  .h-ans{height:40px}
+
+  /* match */
+  .match{display:grid;grid-template-columns:0.9fr 2.4fr;gap:8px 18px;align-items:center}
+  .term{border:1.5px solid var(--brand);border-radius:20px;padding:2px 12px;font-weight:700;display:flex;align-items:center}
+  .def{border:1.3px solid var(--line);border-radius:20px;padding:2px 10px;display:flex;align-items:center;gap:8px}
+  .def .box{flex:none;width:34px;height:26px;border:1.6px solid var(--accent);border-radius:7px}
+  .col-h{font-family:"Noto Kufi Arabic";color:var(--brand);font-weight:700;text-align:center;font-size:11.5pt}
+
+  /* figures */
+  .figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+  .fig{text-align:center}
+  .fig img{width:100%;border-radius:10px;border:1.3px solid var(--line)}
+  .fig .cap{display:inline-block;margin-top:3px;border:1.5px solid var(--brand);border-radius:20px;padding:0 14px;color:var(--brand);font-weight:700}
+  .water{display:flex;justify-content:center}
+  .water img{width:62%;border:1.3px solid var(--line);border-radius:10px}
+
+  .footer-note{text-align:center;color:var(--muted);font-size:11pt;margin-top:8px}
+  .good-luck{text-align:center;font-family:"Noto Kufi Arabic";font-size:15pt;color:var(--brand);margin:6px 0 0}
+
+  /* answer key */
+  .key{break-before:page;page-break-before:always}
+  .key .cover{border-color:var(--ok);background:linear-gradient(135deg,#eefaf4 0%,#fff 60%)}
+  .key .cover h1{color:var(--ok)}
+  .key .q-head{background:#e9f7f0}
+  .key .q-head h2{color:var(--ok)}
+  .key .q-head h2 .n{background:var(--ok)}
+  .kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px;font-size:10pt;line-height:1.45}
+  .key .q-head{padding:2px 12px}
+  .key .q-head h2{font-size:11.5pt}
+  .key .cover{padding:6px 14px;margin-bottom:8px}
+  .key .cover h1{font-size:17pt}
+  .key .q{margin-bottom:4px;break-inside:avoid}
+  .kgrid div{border-bottom:1px dashed var(--line);padding:2px 0}
+  .kgrid b{color:var(--ok)}
+  .k2{grid-template-columns:repeat(2,1fr)}
+  .key .q-body{padding:3px 12px}
+  
+  @media screen{ body{background:#eef1f7;padding:20px 0} .page{background:#fff;padding:14mm 12mm;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.08)} .key{margin-top:24px} }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ================= COVER ================= -->
+  <div class="cover">
+    <div class="cover-top">
+      <div>
+        <h1>اختبار العلوم ✏️</h1>
+        <div class="sub">الصف الخامس الابتدائي — الفترة الثانية · مراجعة شاملة</div>
+      </div>
+      <div class="score"><div class="lbl">الدرجة</div><div class="val">____ / ٦٠</div></div>
+    </div>
+    <div class="info">
+      <div><b>الاسم:</b> تميم ................................</div>
+      <div><b>الفصل:</b> ...............</div>
+      <div><b>التاريخ:</b> ...............</div>
+    </div>
+    <div class="tips">💡 اقرأ كل سؤال بهدوء قبل الإجابة، وراجع إجاباتك قبل التسليم.</div>
+  </div>
+
+  <!-- ================= Q1 MCQ ================= -->
+  <section class="q flow">
+    <div class="q-head"><h2><span class="n">السؤال الأول</span>اختر الإجابة الصحيحة بوضع دائرة حول الحرف:</h2><span class="marks">١٥ درجة</span></div>
+    <div class="q-body">
+
+      <div class="mcq"><div class="stem"><span class="num">١</span>من العوامل اللاحيوية:</div>
+        <div class="opts"><span class="opt"><span class="l">أ</span>النبات</span><span class="opt"><span class="l">ب</span>الطيور</span><span class="opt"><span class="l">ج</span>الماء</span><span class="opt"><span class="l">د</span>السمك</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">٢</span>أيٌّ مما يأتي يُعد من العوامل الحيوية في النظام البيئي؟</div>
+        <div class="opts"><span class="opt"><span class="l">أ</span>التربة</span><span class="opt"><span class="l">ب</span>البكتيريا</span><span class="opt"><span class="l">ج</span>الهواء</span><span class="opt"><span class="l">د</span>الضوء</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">٣</span>العلاقة التي يستفيد فيها أحد المخلوقين ويتضرر المخلوق الآخر تسمى:</div>
+        <div class="opts"><span class="opt"><span class="l">أ</span>التعايش</span><span class="opt"><span class="l">ب</span>تبادل المنفعة</span><span class="opt"><span class="l">ج</span>التطفل</span><span class="opt"><span class="l">د</span>التكافل</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">٤</span>تحوّل الماء من الحالة السائلة إلى الحالة الغازية:</div>
+        <div class="opts"><span class="opt"><span class="l">أ</span>التكثف</span><span class="opt"><span class="l">ب</span>التبخر</span><span class="opt"><span class="l">ج</span>الهطول</span><span class="opt"><span class="l">د</span>التجمد</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">٥</span>تحوّل الماء من الحالة الغازية إلى الحالة السائلة:</div>
+        <div class="opts three"><span class="opt"><span class="l">أ</span>التكثف</span><span class="opt"><span class="l">ب</span>التبخر</span><span class="opt"><span class="l">ج</span>الهطول</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">٦</span>العملية المستمرة التي تتضمن تكوين مركبات نيتروجينية داخل التربة هي:</div>
+        <div class="opts"><span class="opt"><span class="l">أ</span>دورة الماء</span><span class="opt"><span class="l">ب</span>دورة النيتروجين</span><span class="opt"><span class="l">ج</span>إعادة التدوير</span><span class="opt"><span class="l">د</span>دورة الكربون</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">٧</span>المكان الذي يعيش فيه المخلوق الحي ويحصل منه على الغذاء:</div>
+        <div class="opts"><span class="opt"><span class="l">أ</span>الموطن</span><span class="opt"><span class="l">ب</span>السعة التحملية</span><span class="opt"><span class="l">ج</span>التمويه</span><span class="opt"><span class="l">د</span>التكيف التركيبي</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">٨</span>تسير الفِيَلة في قطعان لحماية صغارها، يُعد هذا التكيف:</div>
+        <div class="opts"><span class="opt"><span class="l">أ</span>سلوكيًا</span><span class="opt"><span class="l">ب</span>تركيبيًا</span><span class="opt"><span class="l">ج</span>تمويهًا</span><span class="opt"><span class="l">د</span>محاكاة</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">٩</span>أيُّ التكيفات الآتية يُعد تكيفًا سلوكيًا؟</div>
+        <div class="opts two"><span class="opt"><span class="l">أ</span>وجود أشواك على النباتات</span><span class="opt"><span class="l">ب</span>وجود أغشية بين أصابع الطيور</span><span class="opt"><span class="l">ج</span>وجود الزعانف في الأسماك</span><span class="opt"><span class="l">د</span>هجرة الطيور في موسم الشتاء</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">١٠</span>أيُّ التكيفات التالية يُعد تكيفًا تركيبيًا؟</div>
+        <div class="opts three"><span class="opt"><span class="l">أ</span>هجرة الطيور</span><span class="opt"><span class="l">ب</span>نشاط الحيوانات ليلًا</span><span class="opt"><span class="l">ج</span>أغشية بين أصابع الطيور</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">١١</span>جميع أفراد النوع الواحد التي تعيش في نظام بيئي:</div>
+        <div class="opts"><span class="opt"><span class="l">أ</span>الجماعة الحيوية</span><span class="opt"><span class="l">ب</span>النظام البيئي</span><span class="opt"><span class="l">ج</span>العامل المحدد</span><span class="opt"><span class="l">د</span>السعة التحملية</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">١٢</span>ما الذي يحدث في التعاقب الأولي؟</div>
+        <div class="opts two"><span class="opt"><span class="l">أ</span>يبدأ على صخور جرداء خالية من التربة</span><span class="opt"><span class="l">ب</span>يحدث بعد حريق في الغابة مع بقاء التربة</span><span class="opt"><span class="l">ج</span>يستغرق وقتًا قصيرًا</span><span class="opt"><span class="l">د</span>لا يحتاج إلى الأنواع الرائدة</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">١٣</span>يتكون مجتمع الذروة في التعاقب الأولي من:</div>
+        <div class="opts three"><span class="opt"><span class="l">أ</span>صخور جرداء</span><span class="opt"><span class="l">ب</span>أشنات وحزازيات</span><span class="opt"><span class="l">ج</span>أشجار كبيرة</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">١٤</span>أيٌّ مما يأتي يُعد من معالم قاع المحيط؟</div>
+        <div class="opts"><span class="opt"><span class="l">أ</span>التل</span><span class="opt"><span class="l">ب</span>الكثبان الرملية</span><span class="opt"><span class="l">ج</span>الرصيف القاري</span><span class="opt"><span class="l">د</span>الهضبة</span></div></div>
+
+      <div class="mcq"><div class="stem"><span class="num">١٥</span>أعمق مناطق قاع المحيط تسمى:</div>
+        <div class="opts three"><span class="opt"><span class="l">أ</span>ظهر المحيط</span><span class="opt"><span class="l">ب</span>الأخاديد البحرية</span><span class="opt"><span class="l">ج</span>الرصيف القاري</span></div></div>
+    </div>
+  </section>
+
+  <!-- ================= Q2 True/False ================= -->
+  <section class="q">
+    <div class="q-head"><h2><span class="n">السؤال الثاني</span>ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام الخاطئة:</h2><span class="marks">١٠ درجات</span></div>
+    <div class="q-body">
+      <div class="row"><span class="num">١</span><span class="txt">من أشكال الهطول: المطر والثلج والبَرَد.</span><span class="tf"></span></div>
+      <div class="row"><span class="num">٢</span><span class="txt">تتغير الأنظمة البيئية بسبب الزلازل والفيضانات والبراكين.</span><span class="tf"></span></div>
+      <div class="row"><span class="num">٣</span><span class="txt">في علاقة التعايش يستفيد أحد المخلوقين الحيين ولا يتضرر الآخر.</span><span class="tf"></span></div>
+      <div class="row"><span class="num">٤</span><span class="txt">هجرة الطيور في موسم الشتاء تُعد تكيفًا تركيبيًا.</span><span class="tf"></span></div>
+      <div class="row"><span class="num">٥</span><span class="txt">جميع أنواع البكتيريا الموجودة في التربة تُلحق الضرر بالنباتات.</span><span class="tf"></span></div>
+      <div class="row"><span class="num">٦</span><span class="txt">الأنواع المهددة بالانقراض هي أنواع قليلة العدد وتواجه خطر الاختفاء.</span><span class="tf"></span></div>
+      <div class="row"><span class="num">٧</span><span class="txt">عندما يموت آخر مخلوق من النوع يصبح هذا النوع منقرضًا.</span><span class="tf"></span></div>
+      <div class="row"><span class="num">٨</span><span class="txt">القشرة الأرضية هي أعمق طبقات الأرض وأكثرها حرارة.</span><span class="tf"></span></div>
+      <div class="row"><span class="num">٩</span><span class="txt">اللب الخارجي للأرض نطاق صلب.</span><span class="tf"></span></div>
+      <div class="row"><span class="num">١٠</span><span class="txt">تشمل دورة الماء: التبخر والتكثف والهطول والتجمع.</span><span class="tf"></span></div>
+    </div>
+  </section>
+
+  <!-- ================= Q3 Fill in ================= -->
+  <section class="q">
+    <div class="q-head"><h2><span class="n">السؤال الثالث</span>أكمل الفراغات بالكلمات المناسبة من الصندوق:</h2><span class="marks">٨ درجات</span></div>
+    <div class="q-body">
+      <div class="bank"><span>مجتمع الذروة</span><span>الجماعة الحيوية</span><span>الستار</span><span>التعاقب الثانوي</span><span>التمويه</span><span>الدُّبال</span><span>التكافل</span><span>الغلاف الحيوي</span></div>
+      <div class="row"><span class="num">١</span><span class="txt">جميع أفراد نوع واحد من المخلوقات الحية في منطقة معينة تشكّل <span class="blank"></span>.</span></div>
+      <div class="row"><span class="num">٢</span><span class="txt">طبقة لدنة من الصخور الحارة تقع تحت القشرة الأرضية تسمى <span class="blank"></span>.</span></div>
+      <div class="row"><span class="num">٣</span><span class="txt">المجتمع الحيوي المستقر الذي ينتج في المرحلة الأخيرة من التعاقب يسمى <span class="blank"></span>.</span></div>
+      <div class="row"><span class="num">٤</span><span class="txt">تبادل المنفعة والتعايش نوعان مختلفان من علاقات <span class="blank"></span>.</span></div>
+      <div class="row"><span class="num">٥</span><span class="txt">السماد الذي يُصنع من النباتات والحيوانات الميتة يسمى <span class="blank"></span>.</span></div>
+      <div class="row"><span class="num">٦</span><span class="txt">الجزء من الأرض الذي تعيش فيه جميع المخلوقات الحية يسمى <span class="blank"></span>.</span></div>
+      <div class="row"><span class="num">٧</span><span class="txt">تمتزج بعض الحيوانات في بيئاتها باستعمال <span class="blank"></span>.</span></div>
+      <div class="row"><span class="num">٨</span><span class="txt">تكوُّن مجتمع جديد بدل مجتمع سابق قائم يسمى <span class="blank"></span>.</span></div>
+    </div>
+  </section>
+
+  <!-- ================= Q4 Terms ================= -->
+  <section class="q">
+    <div class="q-head"><h2><span class="n">السؤال الرابع</span>اكتب المصطلح العلمي المناسب لكل عبارة:</h2><span class="marks">٣ درجات</span></div>
+    <div class="q-body">
+      <div class="bank"><span>المياه السطحية</span><span>دورة الكربون</span><span>النظام البيئي</span></div>
+      <table>
+        <tr><th style="width:68%">العبارة</th><th>المصطلح العلمي</th></tr>
+        <tr><td>يتشكل من المخلوقات الحية والأشياء غير الحية وتفاعلاتها معًا في بيئة معينة.</td><td></td></tr>
+        <tr><td>مياه تتجمع فوق سطح الأرض.</td><td></td></tr>
+        <tr><td>انتقال الكربون بين المخلوقات الحية وغيرها بشكل مستمر.</td><td></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= Q5 Match ================= -->
+  <section class="q">
+    <div class="q-head"><h2><span class="n">السؤال الخامس</span>صِل المصطلح بالتعريف المناسب بكتابة الرقم في المربع:</h2><span class="marks">٦ درجات</span></div>
+    <div class="q-body">
+      <div class="match">
+        <div class="col-h">المصطلح</div><div class="col-h">التعريف</div>
+        <div class="term"><span class="num">١</span>الموطن</div>
+        <div class="def"><span class="box"></span>عملية تغيّر النظام البيئي إلى نظام بيئي جديد ومختلف.</div>
+        <div class="term"><span class="num">٢</span>التعايش</div>
+        <div class="def"><span class="box"></span>المكان الذي يعيش فيه المخلوق الحي.</div>
+        <div class="term"><span class="num">٣</span>ظهر المحيط</div>
+        <div class="def"><span class="box"></span>المعالم الطبيعية لسطح الأرض.</div>
+        <div class="term"><span class="num">٤</span>التكيفات</div>
+        <div class="def"><span class="box"></span>علاقة يستفيد فيها أحد المخلوقين ولا يتضرر الآخر.</div>
+        <div class="term"><span class="num">٥</span>التعاقب</div>
+        <div class="def"><span class="box"></span>سلسلة جبلية طويلة تحت الماء.</div>
+        <div class="term"><span class="num">٦</span>التضاريس</div>
+        <div class="def"><span class="box"></span>خواص تركيبية وسلوكية تساعد المخلوق الحي على البقاء في بيئته.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Q6 Classify ================= -->
+  <section class="q">
+    <div class="q-head"><h2><span class="n">السؤال السادس</span>صنّف ما يلي في الجدول المناسب:</h2><span class="marks">٨ درجات</span></div>
+    <div class="q-body">
+      <div style="font-weight:700;margin-bottom:4px">أ) التكيفات:</div>
+      <div class="bank"><span>خُف الجمل</span><span>تنقّل الذئاب في مجموعات</span><span>هجرة الطيور</span><span>لون الفرو</span></div>
+      <table>
+        <tr><th>تكيف تركيبي</th><th>تكيف سلوكي</th></tr>
+        <tr class="h-ans"><td></td><td></td></tr>
+        <tr class="h-ans"><td></td><td></td></tr>
+      </table>
+      <div style="font-weight:700;margin:10px 0 4px">ب) العوامل:</div>
+      <div class="bank"><span>الماء</span><span>النبات</span><span>درجة الحرارة</span><span>الحيوان</span></div>
+      <table>
+        <tr><th>عوامل حيوية</th><th>عوامل لاحيوية</th></tr>
+        <tr class="h-ans"><td></td><td></td></tr>
+        <tr class="h-ans"><td></td><td></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= Q7 Water cycle ================= -->
+  <section class="q">
+    <div class="q-head"><h2><span class="n">السؤال السابع</span>أمامك صورة تمثل دورة الماء، اكتب الكلمات في أماكنها الصحيحة:</h2><span class="marks">٤ درجات</span></div>
+    <div class="q-body">
+      <div class="bank"><span>هطول</span><span>تبخر</span><span>تجمع</span><span>تكاثف</span></div>
+      <div class="water"><img src="img/water.png" alt="دورة الماء"></div>
+    </div>
+  </section>
+
+  <!-- ================= Q8 Cycles figures ================= -->
+  <section class="q">
+    <div class="q-head"><h2><span class="n">السؤال الثامن</span>تأمّل الشكلين التاليين، ثم أجب عن المطلوب:</h2><span class="marks">٤ درجات</span></div>
+    <div class="q-body">
+      <div class="figs">
+        <div class="fig"><img src="img/nitrogen.png" alt="الشكل أ"><br><span class="cap">(أ)</span></div>
+        <div class="fig"><img src="img/carbon.png" alt="الشكل ب"><br><span class="cap">(ب)</span></div>
+      </div>
+      <div class="row"><span class="num">١</span><span class="txt">يمثل الشكل (أ) دورة <span class="blank"></span>.</span></div>
+      <div class="row"><span class="num">٢</span><span class="txt">يمثل الشكل (ب) دورة <span class="blank"></span>.</span></div>
+      <div class="row"><span class="num">٣</span><span class="txt">ما المخلوقات الحية التي تساعد على تثبيت النيتروجين في التربة؟ <span class="blank"></span></span></div>
+      <div class="row"><span class="num">٤</span><span class="txt">ما العملية التي يمتص النبات خلالها ثاني أكسيد الكربون من الهواء؟ <span class="blank"></span></span></div>
+    </div>
+  </section>
+
+  <!-- ================= Q9 Plates ================= -->
+  <section class="q">
+    <div class="q-head"><h2><span class="n">السؤال التاسع</span>تأمّل الشكلين، ثم حدّد نوع حركة الصفائح الأرضية:</h2><span class="marks">درجتان</span></div>
+    <div class="q-body">
+      <div class="figs">
+        <div class="fig"><img src="img/plate1.png" alt="الشكل ١"><br><span class="cap">(١)</span> <span class="blank"></span></div>
+        <div class="fig"><img src="img/plate2.png" alt="الشكل ٢"><br><span class="cap">(٢)</span> <span class="blank"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="good-luck">انتهت الأسئلة — بالتوفيق يا تميم 🌟</div>
+</div>
+
+<!-- ================= ANSWER KEY ================= -->
+<div class="page key">
+  <div class="cover">
+    <div class="cover-top">
+      <div><h1>مفتاح الإجابات ✅</h1><div class="sub">لولي الأمر / المعلم — يُفصل عن ورقة الاختبار</div></div>
+      <div class="score" style="border-color:var(--ok);background:#eefaf4"><div class="lbl">المجموع</div><div class="val" style="color:var(--ok)">٦٠</div></div>
+    </div>
+  </div>
+
+  <section class="q"><div class="q-head"><h2><span class="n">الأول</span>اختيار من متعدد</h2><span class="marks">١٥</span></div><div class="q-body"><div class="kgrid">
+    <div>١) <b>ج</b> الماء</div><div>٢) <b>ب</b> البكتيريا</div><div>٣) <b>ج</b> التطفل</div>
+    <div>٤) <b>ب</b> التبخر</div><div>٥) <b>أ</b> التكثف</div><div>٦) <b>ب</b> دورة النيتروجين</div>
+    <div>٧) <b>أ</b> الموطن</div><div>٨) <b>أ</b> سلوكيًا</div><div>٩) <b>د</b> هجرة الطيور</div>
+    <div>١٠) <b>ج</b> أغشية بين الأصابع</div><div>١١) <b>أ</b> الجماعة الحيوية</div><div>١٢) <b>أ</b> صخور جرداء</div>
+    <div>١٣) <b>ج</b> أشجار كبيرة</div><div>١٤) <b>ج</b> الرصيف القاري</div><div>١٥) <b>ب</b> الأخاديد البحرية</div>
+  </div></div></section>
+
+  <section class="q"><div class="q-head"><h2><span class="n">الثاني</span>صح وخطأ</h2><span class="marks">١٠</span></div><div class="q-body"><div class="kgrid" style="grid-template-columns:repeat(5,1fr)">
+    <div>١) <b>✓</b></div><div>٢) <b>✓</b></div><div>٣) <b>✓</b></div><div>٤) <b>✗</b> سلوكي</div><div>٥) <b>✗</b></div>
+    <div>٦) <b>✓</b></div><div>٧) <b>✓</b></div><div>٨) <b>✗</b> اللب</div><div>٩) <b>✗</b> سائل</div><div>١٠) <b>✓</b></div>
+  </div></div></section>
+
+  <section class="q"><div class="q-head"><h2><span class="n">الثالث</span>أكمل الفراغات</h2><span class="marks">٨</span></div><div class="q-body"><div class="kgrid k2">
+    <div>١) <b>الجماعة الحيوية</b></div><div>٢) <b>الستار</b></div>
+    <div>٣) <b>مجتمع الذروة</b></div><div>٤) <b>التكافل</b></div>
+    <div>٥) <b>الدُّبال</b></div><div>٦) <b>الغلاف الحيوي</b></div>
+    <div>٧) <b>التمويه</b></div><div>٨) <b>التعاقب الثانوي</b></div>
+  </div></div></section>
+
+  <section class="q"><div class="q-head"><h2><span class="n">الرابع</span>المصطلح العلمي</h2><span class="marks">٣</span></div><div class="q-body"><div class="kgrid">
+    <div>١) <b>النظام البيئي</b></div><div>٢) <b>المياه السطحية</b></div><div>٣) <b>دورة الكربون</b></div>
+  </div></div></section>
+
+  <section class="q"><div class="q-head"><h2><span class="n">الخامس</span>التوصيل (الأرقام في المربعات من الأعلى للأسفل)</h2><span class="marks">٦</span></div><div class="q-body"><div class="kgrid">
+    <div>تغيّر النظام البيئي ← <b>٥</b></div><div>المكان الذي يعيش فيه ← <b>١</b></div><div>معالم سطح الأرض ← <b>٦</b></div>
+    <div>يستفيد ولا يتضرر الآخر ← <b>٢</b></div><div>سلسلة جبلية تحت الماء ← <b>٣</b></div><div>خواص تركيبية وسلوكية ← <b>٤</b></div>
+  </div></div></section>
+
+  <section class="q"><div class="q-head"><h2><span class="n">السادس</span>التصنيف</h2><span class="marks">٨</span></div><div class="q-body"><div class="kgrid k2">
+    <div>تركيبي: <b>خف الجمل – لون الفرو</b></div><div>سلوكي: <b>تنقل الذئاب في مجموعات – هجرة الطيور</b></div>
+    <div>حيوية: <b>النبات – الحيوان</b></div><div>لاحيوية: <b>الماء – درجة الحرارة</b></div>
+  </div></div></section>
+
+  <section class="q"><div class="q-head"><h2><span class="n">السابع</span>دورة الماء</h2><span class="marks">٤</span></div><div class="q-body"><div class="kgrid k2">
+    <div>عند الشمس والبخار الصاعد: <b>تبخر</b></div><div>عند السحب في الأعلى: <b>تكاثف</b></div>
+    <div>عند قطرات المطر: <b>هطول</b></div><div>عند المسطح المائي بالأسفل: <b>تجمع</b></div>
+  </div></div></section>
+
+  <section class="q"><div class="q-head"><h2><span class="n">الثامن والتاسع</span>الأشكال</h2><span class="marks">٦</span></div><div class="q-body"><div class="kgrid k2">
+    <div>(أ) دورة <b>النيتروجين</b></div><div>(ب) دورة <b>الكربون</b></div>
+    <div>المخلوقات المثبتة للنيتروجين: <b>البكتيريا</b></div><div>عملية امتصاص CO₂: <b>البناء الضوئي</b></div>
+    <div>الشكل (١): <b>تباعد</b> الصفائح</div><div>الشكل (٢): <b>تقارب</b> الصفائح (تصادم)</div>
+  </div></div></section>
+</div>
+
+</body>
+</html>
