@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اختبار العلوم – تميم</title>
+<title>اختبار العلوم – الصف الخامس الابتدائي</title>
 <meta name="claude:search" content="اختبار علوم تفاعلي للصف الخامس الابتدائي عن الأنظمة البيئية والتكيفات ودورات الماء والنيتروجين والكربون وطبقات الأرض. يجيب الطالب على ستين سؤالًا من اختيار من متعدد وصح وخطأ وتوصيل وتصنيف، ويرى فورًا هل إجابته صحيحة مع شرح مبسط للحل. صفحة عربية ملونة فيها شريط تقدم ودرجة ونتيجة نهائية.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -104,8 +104,8 @@ main{max-width:860px;margin:0 auto;padding:22px 16px 60px}
 <header class="hero">
   <div class="hero-in">
     <div>
-      <h1>اختبار العلوم — تميم</h1>
-      <p>الصف الخامس · الفترة الثانية · اختر إجابتك وشوف الشرح مباشرة</p>
+      <h1>اختبار العلوم — الصف الخامس الابتدائي</h1>
+      <p>الفترة الثانية · اختر إجابتك وشوف الشرح مباشرة</p>
     </div>
     <div class="ring" aria-live="polite">
       <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="11"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#ffd34d" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .5s"/></svg>
@@ -247,7 +247,7 @@ document.getElementById('quiz').innerHTML=S.map((s,si)=>`
 </section>`).join('');
 document.getElementById('nav').innerHTML=S.map((s,i)=>`<a href="#${s.id}" id="n-${s.id}">${AR(i+1)}. ${s.t}</a>`).join('');
 const find=id=>{const [sid,i]=id.split('-');const s=S.find(x=>x.id===sid);return [s,s.items[+i]]};
-const praise=['أحسنت! 🎉','ممتاز يا تميم!','إجابة صحيحة 👏','رائع!','برافو!'];
+const praise=['أحسنت! 🎉','ممتاز!','إجابة صحيحة 👏','رائع!','برافو!'];
 function paint(id){
   const [s,it]=find(id),c=document.getElementById('c-'+id),r=correctOf(s,it),a=ans[id],has=a!==undefined;
   c.classList.remove('ok','no','show');
@@ -266,7 +266,7 @@ function score(){
   const fT=document.getElementById('fT'),fP=document.getElementById('fP'),brk=document.getElementById('brk');
   if(n<total){fT.textContent='يلا يا بطل!';fP.textContent=`جاوبت ${AR(n)} من ${AR(total)} سؤالًا — كمّل وتظهر نتيجتك النهائية هنا.`;brk.innerHTML='';return}
   const pct=ok/total;
-  fT.textContent=pct>=.9?'ممتاز يا تميم! 🌟':pct>=.75?'شغل حلو يا تميم! 👍':pct>=.5?'جيد، وتقدر أحسن! 💪':'لا بأس، نراجع ونحاول مرة ثانية 📚';
+  fT.textContent=pct>=.9?'ممتاز يا بطل! 🌟':pct>=.75?'شغل حلو! 👍':pct>=.5?'جيد، وتقدر أحسن! 💪':'لا بأس، نراجع ونحاول مرة ثانية 📚';
   fP.textContent=`درجتك ${AR(ok)} من ${AR(total)}. راجع الأسئلة الحمراء واقرأ شرحها.`;
   brk.innerHTML=S.map(s=>`<span>${s.t}: ${AR(per[s.id][0])}/${AR(s.items.length)}</span>`).join('');
 }
