@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار لغتي – ياسر</title>
+<meta name="claude:search" content="اختبار لغتي تفاعلي للصف السادس الابتدائي، الفصل الدراسي الأول. فيه نص قراءة يستخرج منه الطالب المطلوب، وأسئلة اختيار من متعدد وفراغات وصح وخطأ على إنّ وأخواتها، وأسئلة قليلة على الهمزة المتوسطة. يظهر بعد كل إجابة هل هي صحيحة مع شرح الحل، وفي الأعلى درجة وشريط تقدم.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm and encouraging, a teacher marking a workbook beside a 6th grader.
+   IDEA: a school library shelf, the quiz is a book opened at its reading passage, each answer gets a margin note.
+   PICTURE: the quiz itself; the header is a dark library wall with a row of book spines and the live score.
+   COLOUR and TYPE: deep ink blue field, paper white cards, mustard accent; Reem Kufi titles, Amiri for the passage, Tajawal body.
+   LAYOUT: one centred column, passage card first, sticky progress with section links in a scrolling row. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f7fb,#0e1726);--card:light-dark(#fff,#16233a);--ink:light-dark(#18243a,#e9eef8);--muted:light-dark(#5c6880,#a3b0c6);
+  --line:light-dark(#dde3ee,#283a58);--main:light-dark(#1b3a63,#6ea2e6);--deep:#152b4a;--sun:#f2b33d;
+  --ok:light-dark(#1f9d55,#46cf80);--ok-bg:light-dark(#e6f7ee,#123a27);--no:light-dark(#d93b3b,#ff7373);--no-bg:light-dark(#fdeaea,#3d1a1d);
+  --note:light-dark(#fff6e0,#2e2714);--chip:light-dark(#edf1f8,#1c2d4a);--paper:light-dark(#fffdf7,#18263d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Tajawal",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Reem Kufi","Tajawal",sans-serif;line-height:1.2}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+.hero{background:linear-gradient(180deg,#1b3a63 0%,var(--deep) 100%);color:#fff;padding:28px max(5vw,16px) 0;overflow:hidden}
+.hero-in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.hero h1{margin:0;font-size:clamp(32px,6vw,48px);text-wrap:balance}
+.hero p{margin:6px 0 0;opacity:.9}
+.ring{width:128px;height:128px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+.ring .v b{font-family:"Reem Kufi";font-size:34px}
+.ring .v span{font-size:13px;opacity:.9}
+.shelf{display:block;width:calc(100% + 2*max(5vw,16px));height:86px;margin:14px calc(-1*max(5vw,16px)) 0}
+
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:860px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px}
+.prog{flex:1 1 100%;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--main),var(--sun));transition:width .4s}
+.nav{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;padding-bottom:4px;scrollbar-width:thin}
+.nav a{flex:none;font-size:14px;text-decoration:none;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:20px;padding:3px 12px;white-space:nowrap}
+.nav a.done{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+html{scroll-padding-top:70px}
+
+main{max-width:860px;margin:0 auto;padding:22px 16px 60px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:18px}
+.btn{border:1.5px solid var(--main);background:var(--card);color:var(--main);border-radius:22px;padding:4px 14px;font-weight:700;cursor:pointer;min-height:40px;font-size:15px}
+.btn.solid{background:var(--main);color:#fff}
+
+.passage{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px clamp(16px,4vw,34px);margin-bottom:30px;box-shadow:0 10px 30px -18px rgba(20,40,80,.45);position:relative}
+.passage::before{content:"";position:absolute;inset:0 auto 0 0;width:10px;border-radius:18px 0 0 18px;background:repeating-linear-gradient(180deg,var(--sun) 0 14px,transparent 14px 22px);opacity:.5}
+.passage h2{margin:0 0 4px;font-size:28px;color:var(--main);text-align:center}
+.passage .k{text-align:center;color:var(--muted);font-size:14px;margin-bottom:12px}
+.passage p{font-family:"Amiri",serif;font-size:21px;line-height:2.05;margin:0 0 12px;text-align:justify}
+.back{font-size:14px;color:var(--main);font-weight:700;text-decoration:none}
+
+.sec{margin:0 0 34px}
+.sec-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sec-h h2{margin:0;font-size:clamp(22px,3.4vw,28px);color:var(--main)}
+.sec-h .pts{font-size:14px;color:var(--muted)}
+.sec-h p{flex:1 1 100%;margin:0;color:var(--muted);font-size:16px}
+.rule{background:var(--chip);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:15.5px}
+.rule b{color:var(--main)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.card.ok{border-color:var(--ok)}.card.no{border-color:var(--no)}
+.qt{display:flex;gap:10px;font-weight:700;font-size:18px}
+.qt q{quotes:"«" "»";font-family:"Amiri",serif;font-size:19px;color:var(--main)}
+.qn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--chip);color:var(--main);display:grid;place-content:center;font-size:15px;font-weight:800;margin-top:1px}
+.card.ok .qn{background:var(--ok);color:#fff}.card.no .qn{background:var(--no);color:#fff}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:8px;text-align:start;min-height:46px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:16.5px;transition:transform .12s,border-color .12s}
+.opt:hover:not(:disabled){border-color:var(--main);transform:translateY(-1px)}
+.opt .l{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--main);color:var(--main);display:grid;place-content:center;font-weight:800;font-size:14px}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);font-weight:700}.opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--no-bg);border-color:var(--no)}.opt.wrong .l{background:var(--no);border-color:var(--no);color:#fff}
+.opt.dim{opacity:.55}
+.ex{display:none;margin-top:10px;background:var(--note);border-radius:12px;padding:10px 14px;font-size:16px;border-inline-start:4px solid var(--sun)}
+.ex .verdict{font-weight:800;display:block;margin-bottom:2px}
+.ok .ex .verdict{color:var(--ok)}.no .ex .verdict{color:var(--no)}
+.card.show .ex{display:block}
+
+.final{text-align:center;background:linear-gradient(180deg,#1b3a63,var(--deep));color:#fff;border-radius:22px;padding:28px 18px}
+.final h2{font-size:clamp(28px,5vw,40px);margin:0 0 6px}
+.final p{margin:0 0 14px;font-size:18px}
+.final .btn{background:#fff;border-color:#fff;color:#1b3a63}
+.brk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 16px}
+.brk span{background:rgba(255,255,255,.15);border-radius:16px;padding:2px 12px;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:20;padding:16px}
+.modal.on{display:grid}
+.modal div{background:var(--card);border-radius:18px;padding:20px;max-width:380px;text-align:center}
+.modal p{margin:0 0 14px}
+@media(max-width:600px){.hero-in{grid-template-columns:1fr}.ring{width:104px;height:104px;position:absolute;left:12px;top:22px}.hero-in>div:first-child{padding-left:110px}.opts{grid-template-columns:1fr 1fr}.passage p{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>اختبار لغتي — ياسر</h1>
+      <p>الصف السادس · الفصل الدراسي الأول · اقرأ النص، اختر إجابتك، وشوف الشرح</p>
+    </div>
+    <div class="ring" aria-live="polite">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="11"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#f2b33d" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .5s"/></svg>
+      <div class="v"><b id="sc">٠</b><span>من <span id="tot"></span></span></div>
+    </div>
+  </div>
+  <svg class="shelf" id="shelf" viewBox="0 0 1200 86" preserveAspectRatio="none" aria-hidden="true"></svg>
+</header>
+
+<div class="bar"><div class="bar-in">
+  <div class="prog"><i id="pg"></i></div>
+  <nav class="nav" id="nav"></nav>
+</div></div>
+
+<main>
+  <div class="tools"><button class="btn" id="showAll">اعرض كل الحلول (لولي الأمر)</button><button class="btn" id="reset">ابدأ من جديد</button></div>
+
+  <article class="passage" id="text">
+    <h2>صديقي الكتاب</h2>
+    <div class="k">اقرأ النص بتمعّن، ثم أجب عن الأسئلة التي بعده</div>
+    <p>إنّ الكتابَ صديقٌ وفيٌّ لا يَمَلُّ منه قارئُه، وكأنّ صفحاتِه نوافذُ مفتوحةٌ على العالَم، يُطِلُّ منها القارئُ على بلادٍ لم يزُرْها، ويتعرّفُ إلى أُناسٍ لم يلتقِ بهم.</p>
+    <p>كان سالمٌ يرى المكتبةَ مكانًا هادئًا مُمِلًّا، لكنّ رأيَه تغيّرَ حين قرأ أوّلَ قصةٍ اختارها له أبوه، ومنذ ذلك اليوم صار يسألُ نفسَه كلَّ مساء: ماذا سأقرأُ اليوم؟ لقد أدرك سالمٌ أنّ القراءةَ تُنمّي العقلَ، وتُوسّعُ الخيالَ، وتُعلّمُ صاحبَها حُسنَ الكلام، وأيقنَ أنّ وقتَ القراءةِ استثمارٌ في المستقبل. إنّ في كلِّ كتابٍ كنزًا ينتظرُ من يكتشفُه، ولعلّ القراءةَ أجملُ رحلةٍ لا تحتاجُ إلى حقيبةٍ ولا تذكرة.</p>
+    <p>وفي آخرِ العام شارك سالمٌ في مسابقةِ القارئِ المتميّز التي أقامتها مدرستُه، وكانت الأسئلةُ كثيرةً، فأجاب عن كلِّ سؤالٍ بثقةٍ وتفاؤل، وفاز بالمركزِ الأوّل بين فئةِ الطلابِ المشاركين. وحين صعِد ليتسلّمَ جائزتَه قال: ليتَ كلَّ طالبٍ يتّخذُ الكتابَ رفيقًا، فإنّ الكتابَ لا يخذُلُ صاحبَه.</p>
+  </article>
+
+  <div id="quiz"></div>
+
+  <section class="final" id="final">
+    <h2 id="fT">يلا يا ياسر!</h2>
+    <p id="fP"></p>
+    <div class="brk" id="brk"></div>
+    <button class="btn" id="reset2">أعد الاختبار</button>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div><p>متأكد تبغى تمسح كل الإجابات وتبدأ من جديد؟</p><button class="btn solid" id="yes">نعم، ابدأ</button> <button class="btn" id="no">لا</button></div></div>
+
+<script>
+{
+const L=['أ','ب','ج','د'];
+const TF=['صح ✓','خطأ ✗'];
+const S=[
+{id:'read',t:'أسئلة النص',p:'ارجع إلى نص «صديقي الكتاب» وأجب. <a class="back" href="#text">↑ اقرأ النص</a>',items:[
+ ['أنسب عنوان آخر للنص:',['رحلة إلى البحر','القراءة رفيق لا يخذل','المسابقة الصعبة','مكتبة المدرسة القديمة'],1,'النص كله يدور حول <b>فضل القراءة وصحبة الكتاب</b>، فالعنوان الأنسب «القراءة رفيق لا يخذل». المسابقة والمكتبة أجزاء صغيرة من النص وليست فكرته العامة.'],
+ ['كيف كان سالم يرى المكتبة في البداية؟',['مكانًا ممتعًا','مكانًا هادئًا مملًّا','مكانًا مزدحمًا','مكانًا بعيدًا'],1,'في النص: «كان سالمٌ يرى المكتبةَ <b>مكانًا هادئًا مملًّا</b>».'],
+ ['ما الذي غيّر رأي سالم في القراءة؟',['معلمه في المدرسة','مسابقة القارئ المتميز','أول قصة اختارها له أبوه','زيارة إلى معرض الكتاب'],2,'في النص: «لكنّ رأيَه تغيّر حين قرأ <b>أوّلَ قصةٍ اختارها له أبوه</b>».'],
+ ['من فوائد القراءة كما ذكرها النص:',['تنمّي العقل وتوسّع الخيال','تقوّي العضلات','توفّر المال','تُغني عن المدرسة'],0,'ذكر النص أن القراءة <b>تنمّي العقل، وتوسّع الخيال، وتعلّم حسن الكلام</b>.'],
+ ['شبّه الكاتب صفحات الكتاب بـ:',['الكنز','النوافذ المفتوحة على العالم','الحقيبة','الرحلة'],1,'«وكأنّ صفحاتِه <b>نوافذُ مفتوحةٌ على العالم</b>»: أي أن القارئ يرى من خلالها بلادًا وأناسًا جددًا. حرف التشبيه هنا «كأنّ».'],
+ ['معنى كلمة <q>لا يخذُل</q> في النص:',['لا يتخلّى عن','لا يتكلم','لا يتأخر','لا يغضب'],0,'خذَله: تركَ نصرته ومساعدته. «الكتاب لا يخذل صاحبه» أي <b>لا يتخلّى عنه</b> ويبقى نافعًا له دائمًا.'],
+ ['ضدّ كلمة <q>هادئًا</q>:',['ساكنًا','صاخبًا','جميلًا','واسعًا'],1,'الهادئ عكسه <b>الصاخب</b> (كثير الأصوات والضجيج). أما «ساكن» فهي قريبة من معنى هادئ.'],
+ ['جمع كلمة <q>كنز</q>:',['كنوزات','أكناز','كنوز','كنائز'],2,'جمع كنز: <b>كنوز</b>، على وزن «فُعول» مثل: قلب ← قلوب، درس ← دروس.'],
+ ['استخرج من النص حرفًا ناسخًا يفيد <b>التشبيه</b>:',['إنّ','كأنّ','لعلّ','ليت'],1,'<b>كأنّ</b> تفيد التشبيه، وجاءت في: «وكأنّ صفحاتِه نوافذُ».'],
+ ['استخرج من النص حرفًا ناسخًا يفيد <b>التمنّي</b>:',['لكنّ','لعلّ','ليت','أنّ'],2,'<b>ليت</b> تفيد التمني (طلب شيء محبوب صعب أو مستحيل الحصول)، وجاءت في: «ليتَ كلَّ طالبٍ يتّخذُ الكتابَ رفيقًا».'],
+ ['في جملة <q>إنّ الكتابَ صديقٌ وفيٌّ</q> خبر إنّ هو:',['الكتابَ','صديقٌ','وفيٌّ','إنّ'],1,'إنّ تنصب الاسم وترفع الخبر: <b>الكتابَ</b> اسم إنّ منصوب، و<b>صديقٌ</b> خبر إنّ مرفوع. أما «وفيٌّ» فصفة (نعت) لصديق.'],
+ ['في جملة <q>وكأنّ صفحاتِه نوافذُ</q> اسم كأنّ هو:',['صفحاتِه','نوافذُ','كأنّ','مفتوحةٌ'],0,'اسم كأنّ <b>صفحاتِ</b>، وهو منصوب وعلامة نصبه <b>الكسرة</b> لأنه جمع مؤنث سالم. والخبر «نوافذُ» مرفوع.'],
+ ['في جملة <q>لكنّ رأيَه تغيّرَ</q> نوع خبر لكنّ:',['مفرد','جملة فعلية','جملة اسمية','شبه جملة'],1,'الخبر «تغيّرَ» فعل ماضٍ وفاعله ضمير مستتر، فهو <b>جملة فعلية</b> في محل رفع خبر لكنّ.'],
+ ['في جملة <q>إنّ في كلِّ كتابٍ كنزًا</q> اسم إنّ هو:',['في','كلِّ','كتابٍ','كنزًا'],3,'اسم إنّ <b>كنزًا</b> منصوب، وجاء متأخرًا. والخبر <b>شبه جملة</b> (في كلِّ كتابٍ) تقدّم على الاسم. انتبه: اسم إنّ يكون منصوبًا، و«كنزًا» هي الكلمة المنصوبة.'],
+ ['استخرج من النص فعلًا ناسخًا (من أخوات كان):',['إنّ','كانت','لعلّ','ليت'],1,'<b>كانت</b> فعل ناسخ من أخوات كان: «وكانت الأسئلةُ كثيرةً» (الأسئلةُ اسمها مرفوع، كثيرةً خبرها منصوب). أما إنّ ولعلّ وليت فحروف ناسخة وليست أفعالًا.'],
+ ['كلمة من النص فيها همزة متوسطة مكتوبة على الواو:',['جائزته','فئة','سؤال','يسأل'],2,'<b>سُؤال</b>: الهمزة مفتوحة وما قبلها مضموم، والضمة أقوى من الفتحة فكُتبت على الواو. (جائزته وفئة على الياء، ويسأل على الألف).']
+]},
+{id:'mcq',t:'إنّ وأخواتها',p:'اختر الإجابة الصحيحة.',rule:'<b>تذكّر:</b> إنّ وأخواتها حروف ناسخة تدخل على الجملة الاسمية <b>فتنصب المبتدأ</b> ويسمى اسمها، <b>وترفع الخبر</b> ويسمى خبرها.<br>إنّ وأنّ: توكيد · كأنّ: تشبيه · لكنّ: استدراك · ليت: تمنٍّ · لعلّ: ترجٍّ.',items:[
+ ['تدخل إنّ وأخواتها على الجملة الاسمية فـ:',['ترفع المبتدأ وتنصب الخبر','تنصب المبتدأ وترفع الخبر','تنصبهما معًا','ترفعهما معًا'],1,'إنّ وأخواتها <b>تنصب الاسم وترفع الخبر</b>، وهي عكس كان وأخواتها التي ترفع الاسم وتنصب الخبر.'],
+ ['الحرف الذي يفيد <b>الاستدراك</b>:',['لكنّ','لعلّ','كأنّ','ليت'],0,'<b>لكنّ</b> للاستدراك: أي تعديل فكرة سابقة أو رفع توهّم، مثل: «الجوّ حارٌّ لكنّ النسيمَ عليلٌ».'],
+ ['الحرف الذي يفيد <b>الترجّي</b>:',['ليت','لعلّ','إنّ','كأنّ'],1,'<b>لعلّ</b> للترجي: طلب أمر محبوب ممكن الحدوث، مثل: «لعلّ المطرَ نازلٌ». أما ليت فللتمني (غالبًا لما يصعب حصوله).'],
+ ['الحرفان اللذان يفيدان <b>التوكيد</b>:',['ليت ولعلّ','كأنّ ولكنّ','إنّ وأنّ','لعلّ وكأنّ'],2,'<b>إنّ</b> (بكسر الهمزة) و<b>أنّ</b> (بفتحها) كلاهما للتوكيد.'],
+ ['<q>ليتَ الشبابَ يعودُ يومًا</q> الحرف «ليت» يفيد:',['التوكيد','التشبيه','التمنّي','الاستدراك'],2,'<b>ليت</b> للتمني، والشباب لا يعود، فهو أمر مستحيل يتمناه القائل.'],
+ ['الجملة الصحيحة من بين الجمل التالية:',['إنّ الطالبُ مجتهدٌ','إنّ الطالبَ مجتهدٌ','إنّ الطالبَ مجتهدًا','إنّ الطالبُ مجتهدًا'],1,'اسم إنّ <b>منصوب</b> (الطالبَ) وخبرها <b>مرفوع</b> (مجتهدٌ).'],
+ ['عند إدخال «لعلّ» على جملة <q>المطرُ غزيرٌ</q> تصبح:',['لعلّ المطرُ غزيرٌ','لعلّ المطرَ غزيرًا','لعلّ المطرَ غزيرٌ','لعلّ المطرِ غزيرٍ'],2,'تنصب لعلّ المبتدأ فيصير <b>المطرَ</b>، ويبقى الخبر مرفوعًا <b>غزيرٌ</b>.'],
+ ['<q>إنّ المعلمين مخلصون</q> اسم إنّ منصوب وعلامة نصبه:',['الفتحة','الياء','الكسرة','الألف'],1,'«المعلمين» <b>جمع مذكر سالم</b>، يُنصب بالياء. والخبر «مخلصون» مرفوع بالواو.'],
+ ['<q>كأنّ الطالبتين وردتان</q> اسم كأنّ منصوب وعلامة نصبه:',['الياء لأنه مثنى','الفتحة','الكسرة','الألف'],0,'«الطالبتين» <b>مثنى</b> يُنصب بالياء، والخبر «وردتان» مرفوع بالألف لأنه مثنى.'],
+ ['<q>إنّ الطالباتِ متفوقاتٌ</q> اسم إنّ منصوب وعلامة نصبه:',['الفتحة','الياء','الكسرة لأنه جمع مؤنث سالم','الضمة'],2,'<b>جمع المؤنث السالم</b> يُنصب بالكسرة بدل الفتحة: الطالباتِ.'],
+ ['<q>إنّ الكتابَ على الطاولة</q> نوع خبر إنّ:',['مفرد','جملة فعلية','جملة اسمية','شبه جملة'],3,'«على الطاولة» جار ومجرور، فهو <b>شبه جملة</b> في محل رفع خبر إنّ.'],
+ ['<q>لعلّ الضيفَ يصلُ مبكرًا</q> نوع خبر لعلّ:',['مفرد','جملة فعلية','جملة اسمية','شبه جملة'],1,'الخبر «يصلُ مبكرًا» يبدأ بفعل مضارع، فهو <b>جملة فعلية</b>.'],
+ ['<q>إنّ الشجرةَ أغصانُها كثيرةٌ</q> نوع خبر إنّ:',['مفرد','جملة فعلية','جملة اسمية','شبه جملة'],2,'الخبر «أغصانُها كثيرةٌ» مبتدأ وخبر، فهو <b>جملة اسمية</b> في محل رفع خبر إنّ.']
+]},
+{id:'fill',t:'أكمل الفراغ',p:'اختر الكلمة المناسبة للفراغ.',items:[
+ ['إنّ ______ نورٌ يُضيء الطريق.',['العلمُ','العلمَ','العلمِ'],1,'بعد إنّ يأتي اسمها <b>منصوبًا</b>: إنّ العلمَ نورٌ.'],
+ ['كأنّ القمرَ ______ في السماء.',['مصباحٌ','مصباحًا','مصباحٍ'],0,'خبر كأنّ <b>مرفوع</b>: كأنّ القمرَ مصباحٌ.'],
+ ['(للترجي) ______ الاختبارَ سهلٌ.',['ليت','لعلّ','كأنّ'],1,'الترجي = <b>لعلّ</b>، والاختبار السهل أمر ممكن نرجوه.'],
+ ['الجوُّ حارٌّ ______ النسيمَ عليلٌ.',['لكنّ','كأنّ','ليت'],0,'هنا <b>استدراك</b>: ذكرنا الحرّ ثم عدّلنا الصورة بأن النسيم عليل، فالحرف المناسب لكنّ.'],
+ ['(للتمني) ______ أيامَ الطفولةِ تعودُ.',['لعلّ','إنّ','ليت'],2,'أيام الطفولة لا تعود، فهو أمر مستحيل نتمناه، فنستخدم <b>ليت</b>.'],
+ ['إنّ ______ مخلصون في عملهم.',['المعلمون','المعلمين','المعلمان'],1,'اسم إنّ منصوب، وجمع المذكر السالم يُنصب <b>بالياء</b>: المعلمين.'],
+ ['لعلّ الطالبتين ______ .',['ناجحتان','ناجحتين','ناجحتا'],0,'خبر لعلّ <b>مرفوع</b>، والمثنى يُرفع <b>بالألف</b>: ناجحتان.'],
+ ['علمتُ ______ الصدقَ منجاةٌ.',['إنّ','أنّ','لكنّ'],1,'تأتي <b>أنّ</b> (مفتوحة الهمزة) في وسط الكلام بعد فعل مثل علمتُ، وتفيد التوكيد. أما إنّ (المكسورة) فتأتي غالبًا في أول الجملة.']
+]},
+{id:'tf',t:'صح أم خطأ',p:'هل العبارة صحيحة أم خاطئة؟',tf:1,items:[
+ ['إنّ وأخواتها حروف ناسخة.',0,'صحيح، هي <b>حروف</b> وليست أفعالًا، وتسمى ناسخة لأنها تغيّر حكم المبتدأ.'],
+ ['«كأنّ» تفيد التوكيد.',1,'خطأ، <b>كأنّ</b> تفيد <b>التشبيه</b>. الذي يفيد التوكيد إنّ وأنّ.'],
+ ['اسم إنّ يكون منصوبًا.',0,'صحيح، اسم إنّ وأخواتها <b>منصوب</b> دائمًا.'],
+ ['في جملة «إنّ الحديقةَ جميلةٌ» كلمة «جميلةٌ» اسم إنّ.',1,'خطأ، «الحديقةَ» هي <b>اسم إنّ</b> المنصوب، و«جميلةٌ» <b>خبرها</b> المرفوع.'],
+ ['يأتي خبر إنّ مفردًا أو جملة فعلية أو جملة اسمية أو شبه جملة.',0,'صحيح، هذه أنواع الخبر الأربعة.'],
+ ['كان وإنّ تعملان العمل نفسه.',1,'خطأ، <b>كان</b> ترفع الاسم وتنصب الخبر، و<b>إنّ</b> تنصب الاسم وترفع الخبر.']
+]},
+{id:'hamza',t:'الهمزة المتوسطة',p:'أسئلة قليلة للمراجعة.',rule:'<b>القاعدة:</b> نقارن حركة الهمزة بحركة الحرف الذي قبلها، ونكتبها على ما يناسب <b>الحركة الأقوى</b>:<br>الكسرة ← ياء (ئـ) · الضمة ← واو (ؤ) · الفتحة ← ألف (أ) · والسكون أضعف الحركات.',items:[
+ ['كُتبت الهمزة في «سُؤال» على الواو لأنها:',['مفتوحة بعد ضم، والضمة أقوى','مضمومة بعد فتح','ساكنة بعد ضم','مكسورة بعد ضم'],0,'الهمزة <b>مفتوحة</b> والسين قبلها <b>مضمومة</b>، والضمة أقوى من الفتحة، فتُكتب على الواو.'],
+ ['الكلمة المكتوبة كتابة صحيحة:',['فِأة','فِئة','فِؤة'],1,'الهمزة مفتوحة والفاء قبلها <b>مكسورة</b>، والكسرة أقوى الحركات، فتُكتب على الياء: <b>فِئة</b>.'],
+ ['كُتبت الهمزة في «رَأْس» على الألف لأنها:',['ساكنة بعد فتح','مفتوحة بعد ضم','مكسورة بعد فتح','مضمومة بعد سكون'],0,'الهمزة <b>ساكنة</b> والراء قبلها <b>مفتوحة</b>، والفتحة أقوى من السكون، فتُكتب على الألف.'],
+ ['اختر الكتابة الصحيحة: «يسـ..ـل الطالبُ معلمَه»',['يسئل','يسؤل','يسأل'],2,'الهمزة <b>مفتوحة</b> والسين قبلها <b>ساكنة</b>، والفتحة أقوى من السكون، فتُكتب على الألف: <b>يسأل</b>.']
+]}
+];
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const KEY='yaser-lughati-quiz-v1';
+let ans={};try{ans=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let showAll=false;
+const all=[];S.forEach(s=>s.items.forEach((it,i)=>all.push(s.id+'-'+i)));
+const total=all.length;
+const optsOf=(s,it)=>s.tf?TF:it[1];
+const correctOf=(s,it)=>s.tf?it[1]:it[2];
+const exOf=(s,it)=>s.tf?it[2]:it[3];
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+document.getElementById('quiz').innerHTML=S.map((s,si)=>`
+<section class="sec" id="${s.id}">
+ <div class="sec-h"><h2>${AR(si+1)}. ${s.t}</h2><span class="pts">${AR(s.items.length)} ${s.items.length>10||s.items.length<3?'درجة':'درجات'}</span><p>${s.p}</p></div>
+ ${s.rule?`<div class="rule">${s.rule}</div>`:''}
+ ${s.items.map((it,i)=>{const id=s.id+'-'+i,o=optsOf(s,it);return `<div class="card" id="c-${id}">
+  <div class="qt"><span class="qn">${AR(i+1)}</span><span>${it[0]}</span></div>
+  <div class="opts">${o.map((x,k)=>`<button class="opt" data-q="${id}" data-k="${k}"><span class="l">${L[k]}</span><span>${x}</span></button>`).join('')}</div>
+  <div class="ex"><span class="verdict"></span>${exOf(s,it)}</div></div>`}).join('')}
+</section>`).join('');
+document.getElementById('nav').innerHTML='<a href="#text">النص</a>'+S.map((s,i)=>`<a href="#${s.id}" id="n-${s.id}">${AR(i+1)}. ${s.t}</a>`).join('');
+/* book spines */
+const cols=['#f2b33d','#e76f51','#2a9d8f','#8ab4f8','#f4e3c1','#c0392b','#6c8ebf','#e9c46a'];
+let x=0,sp='';for(let i=0;x<1200;i++){const w=22+(i*37%26),h=46+(i*53%36),c=cols[i%cols.length];sp+=`<rect x="${x}" y="${80-h}" width="${w-3}" height="${h}" rx="3" fill="${c}" opacity=".92"/><rect x="${x+4}" y="${86-h}" width="${w-11}" height="3" fill="rgba(0,0,0,.18)"/>`;x+=w}
+document.getElementById('shelf').innerHTML=sp+'<rect y="80" width="1200" height="6" fill="#0b1a30"/>';
+const find=id=>{const [sid,i]=id.split('-');const s=S.find(x=>x.id===sid);return [s,s.items[+i]]};
+const praise=['أحسنت يا ياسر!','ممتاز!','إجابة صحيحة','رائع!','برافو!'];
+function paint(id){
+  const [s,it]=find(id),c=document.getElementById('c-'+id),r=correctOf(s,it),a=ans[id],has=a!==undefined;
+  c.classList.remove('ok','no','show');
+  c.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.k;b.className='opt';b.disabled=has||showAll;
+    if(has||showAll){if(k===r)b.classList.add('right');else if(k===a)b.classList.add('wrong');else b.classList.add('dim')}});
+  if(has){c.classList.add(a===r?'ok':'no','show');c.querySelector('.verdict').textContent=a===r?praise[(id.length+a)%praise.length]:'ليست صحيحة — الإجابة الصحيحة: '+strip(optsOf(s,it)[r])}
+  else if(showAll){c.classList.add('show');c.querySelector('.verdict').textContent='الإجابة: '+strip(optsOf(s,it)[r])}
+}
+function score(){
+  let ok=0,n=0;const per={};
+  S.forEach(s=>{per[s.id]=[0,0];s.items.forEach((it,i)=>{const a=ans[s.id+'-'+i];if(a!==undefined){n++;per[s.id][1]++;if(a===correctOf(s,it)){ok++;per[s.id][0]++}}})});
+  document.getElementById('sc').textContent=AR(ok);document.getElementById('tot').textContent=AR(total);
+  document.getElementById('arc').style.strokeDashoffset=326.7*(1-ok/total);
+  document.getElementById('pg').style.width=(n/total*100)+'%';
+  S.forEach(s=>document.getElementById('n-'+s.id).classList.toggle('done',per[s.id][1]===s.items.length));
+  const fT=document.getElementById('fT'),fP=document.getElementById('fP'),brk=document.getElementById('brk');
+  if(n<total){fT.textContent='يلا يا ياسر!';fP.textContent=`جاوبت ${AR(n)} من ${AR(total)} سؤالًا، كمّل وتظهر نتيجتك النهائية هنا.`;brk.innerHTML='';return}
+  const pct=ok/total;
+  fT.textContent=pct>=.9?'ممتاز يا ياسر!':pct>=.75?'شغل حلو يا ياسر!':pct>=.5?'جيد، وتقدر أحسن!':'لا بأس، نراجع ونحاول مرة ثانية';
+  fP.textContent=`درجتك ${AR(ok)} من ${AR(total)}. راجع الأسئلة الحمراء واقرأ شرحها.`;
+  brk.innerHTML=S.map(s=>`<span>${s.t}: ${AR(per[s.id][0])}/${AR(s.items.length)}</span>`).join('');
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}}
+document.getElementById('quiz').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  const id=b.dataset.q;if(ans[id]!==undefined)return;
+  ans[id]=+b.dataset.k;save();paint(id);score();
+});
+const sb=document.getElementById('showAll');
+sb.addEventListener('click',()=>{showAll=!showAll;sb.textContent=showAll?'إخفاء الحلول':'اعرض كل الحلول (لولي الأمر)';sb.classList.toggle('solid',showAll);all.forEach(paint)});
+const modal=document.getElementById('modal');
+const openM=()=>modal.classList.add('on');
+document.getElementById('reset').addEventListener('click',openM);
+document.getElementById('reset2').addEventListener('click',openM);
+document.getElementById('no').addEventListener('click',()=>modal.classList.remove('on'));
+document.getElementById('yes').addEventListener('click',()=>{ans={};save();showAll=false;sb.textContent='اعرض كل الحلول (لولي الأمر)';sb.classList.remove('solid');all.forEach(paint);score();modal.classList.remove('on');window.scrollTo({top:0,behavior:'smooth'})});
+all.forEach(paint);score();
+}
+</script>
+</body>
+</html>
