@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محلل سهم NOW وخطة التعويض</title>
+<style>
+  :root{--bg:#0f1419;--card:#18212b;--line:#2a3644;--txt:#e6edf3;--mut:#8b9bab;--up:#22c55e;--dn:#ef4444;--warn:#f59e0b;--acc:#38bdf8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.6}
+  .wrap{max-width:1100px;margin:auto;padding:16px}
+  h1{font-size:1.5rem;margin:.2em 0}
+  h2{font-size:1.15rem;margin:0 0 .6em;color:var(--acc)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:4px}
+  input,textarea,select{width:100%;background:#0b1016;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:1rem;direction:ltr;text-align:left}
+  textarea{min-height:90px;font-family:monospace;font-size:.8rem}
+  button{background:var(--acc);color:#04111c;border:0;border-radius:8px;padding:10px 18px;font-weight:700;font-size:1rem;cursor:pointer}
+  button.sec{background:#2a3644;color:var(--txt)}
+  .stat{background:#0b1016;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .stat .k{font-size:.8rem;color:var(--mut)}
+  .stat .v{font-size:1.3rem;font-weight:700;direction:ltr;text-align:right}
+  .up{color:var(--up)}.dn{color:var(--dn)}.wr{color:var(--warn)}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+  th{color:var(--mut);font-weight:600}
+  td.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+  .verdict{font-size:1.25rem;font-weight:800;padding:14px;border-radius:10px;margin-bottom:10px}
+  .v-up{background:#0f2e1c;border:1px solid var(--up)}
+  .v-dn{background:#2e1111;border:1px solid var(--dn)}
+  .v-wr{background:#2e2410;border:1px solid var(--warn)}
+  .pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.8rem;font-weight:700}
+  .p-up{background:#14532d;color:#bbf7d0}.p-dn{background:#7f1d1d;color:#fecaca}.p-n{background:#334155;color:#cbd5e1}
+  .note{font-size:.85rem;color:var(--mut)}
+  .disc{border-color:var(--warn)}
+  canvas{width:100%;height:340px;background:#0b1016;border-radius:10px;border:1px solid var(--line)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .hidden{display:none}
+  ul{margin:.3em 0;padding-right:1.2em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📉 محلل سهم <span id="symTitle">NOW</span> (ServiceNow) + خطة تعويض الخسارة</h1>
+  <div class="note">آخر بيانات مرجعية مدمجة: إغلاق 11 ديسمبر 2026 = <b>75.55$</b>، نطاق 52 أسبوع 75.48 – 161.93. حدّث السعر أو حمّل البيانات الحية تحت.</div>
+
+  <div class="card disc">
+    <b>⚠️ تنبيه صريح:</b> ما في أحد (ولا أي موقع أو مؤشر) يقدر يضمن لك متى يرتفع السهم أو يقول لك "اشتر اليوم وبيع بكرة وتعوض". هذه الأداة تحسب لك المؤشرات الفنية والمستويات والسيناريوهات بالأرقام عشان تقرر بوعي، وتوريك كم ممكن تخسر زيادة لو السيناريو فشل. ليست توصية مالية.
+  </div>
+
+  <!-- 1. Position -->
+  <div class="card">
+    <h2>1) مركزك الحالي</h2>
+    <div class="grid">
+      <div><label>رمز السهم</label><input id="sym" value="NOW"></div>
+      <div><label>السعر الحالي ($)</label><input id="price" type="number" step="0.01" value="75.55"></div>
+      <div><label>نسبة خسارتك الحالية (%)</label><input id="lossPct" type="number" step="0.01" value="27.73"></div>
+      <div><label>متوسط سعر شرائك ($) — يُحسب تلقائياً أو اكتبه</label><input id="avgCost" type="number" step="0.01"></div>
+      <div><label>عدد أسهمك</label><input id="shares" type="number" step="1" value="100"></div>
+      <div><label>أعلى 52 أسبوع</label><input id="hi52" type="number" step="0.01" value="161.93"></div>
+      <div><label>أدنى 52 أسبوع</label><input id="lo52" type="number" step="0.01" value="75.48"></div>
+    </div>
+    <div class="grid" style="margin-top:12px" id="posStats"></div>
+  </div>
+
+  <!-- 2. Data -->
+  <div class="card">
+    <h2>2) البيانات التاريخية (للتحليل الفني الكامل)</h2>
+    <div class="tabs">
+      <button class="sec" onclick="showTab('api')">جلب تلقائي (Twelve Data)</button>
+      <button class="sec" onclick="showTab('csv')">لصق ملف CSV</button>
+    </div>
+    <div id="tab-api">
+      <div class="note">سجّل مجاناً في twelvedata.com وخذ API Key (مجاني 800 طلب يومياً) والصقه هنا. يُحفظ في جهازك فقط.</div>
+      <div class="grid" style="margin-top:8px">
+        <div><label>API Key</label><input id="apikey" placeholder="xxxxxxxx"></div>
+        <div style="align-self:end"><button onclick="fetchLive()">⬇️ جلب آخر 400 يوم</button></div>
+      </div>
+    </div>
+    <div id="tab-csv" class="hidden">
+      <div class="note">من Yahoo Finance: صفحة السهم ← Historical Data ← Download، افتح الملف وانسخ محتواه هنا (أعمدة Date, Open, High, Low, Close, Volume). يقبل أيضاً صيغة Investing.com.</div>
+      <textarea id="csv" placeholder="Date,Open,High,Low,Close,Adj Close,Volume&#10;2026-12-11,79.10,79.50,75.48,75.55,75.55,21000000"></textarea>
+      <button onclick="loadCSV()" style="margin-top:8px">تحليل البيانات</button>
+    </div>
+    <div id="dataMsg" class="note" style="margin-top:8px"></div>
+  </div>
+
+  <!-- 3. Analysis -->
+  <div class="card" id="anaCard">
+    <h2>3) التحليل الفني الشامل</h2>
+    <div id="anaEmpty" class="note">حمّل البيانات من القسم 2 لعرض المتوسطات، RSI، MACD، بولينجر، ستوكاستك، ADX، OBV، الدعوم والمقاومات، فيبوناتشي ونقاط الارتكاز. حالياً يظهر تحت تحليل فيبوناتشي من نطاق 52 أسبوع فقط.</div>
+    <div id="anaBody" class="hidden">
+      <div id="verdict"></div>
+      <canvas id="chart" width="1600" height="680"></canvas>
+      <div class="note">الأبيض: السعر · البرتقالي: متوسط 50 · البنفسجي: متوسط 200 · الرمادي: بولينجر · الأخضر/الأحمر المتقطع: دعم/مقاومة</div>
+      <div class="grid" style="margin-top:12px" id="indStats"></div>
+      <h2 style="margin-top:16px">جدول الإشارات</h2>
+      <table id="sigTable"></table>
+      <h2 style="margin-top:16px">الدعوم والمقاومات ونقاط الارتكاز</h2>
+      <table id="levels"></table>
+    </div>
+    <h2 style="margin-top:16px">مستويات فيبوناتشي (ارتداد من القاع إلى القمة)</h2>
+    <table id="fibTable"></table>
+  </div>
+
+  <!-- 4. Plan -->
+  <div class="card">
+    <h2>4) خطة "أشتري اليوم وأبيع عند كذا" — مع حساب المخاطرة</h2>
+    <div class="note">الفكرة: تعزّز بكمية محسوبة عند السعر الحالي، فينزل متوسطك، ويصير ارتداد أصغر يكفي لتعويض الخسارة. لكن لو استمر الهبوط تزيد خسارتك — لذلك الجدول يعرض وقف الخسارة وكم تخسر لو ضرب.</div>
+    <div class="grid" style="margin-top:10px">
+      <div><label>سعر الشراء الإضافي ($)</label><input id="buyP" type="number" step="0.01"></div>
+      <div><label>وقف الخسارة ($)</label><input id="stopP" type="number" step="0.01"></div>
+      <div><label>أقصى مبلغ مستعد تخاطر فيه زيادة ($)</label><input id="maxRisk" type="number" step="1" value="500"></div>
+    </div>
+    <div id="plan" style="margin-top:12px"></div>
+    <h2 style="margin-top:16px">جدول التعزيز (تخفيض المتوسط)</h2>
+    <table id="avgTable"></table>
+    <h2 style="margin-top:16px">حاسبة سيناريو حر</h2>
+    <div class="grid">
+      <div><label>أسهم إضافية أشتريها</label><input id="xN" type="number" value="50"></div>
+      <div><label>سعر البيع المستهدف ($)</label><input id="xT" type="number" step="0.01" value="90"></div>
+    </div>
+    <div id="scen" style="margin-top:10px"></div>
+  </div>
+
+  <!-- 5. Options -->
+  <div class="card">
+    <h2>5) خياراتك الثلاثة بصراحة</h2>
+    <div id="options"></div>
+  </div>
+
+  <div class="card">
+    <h2>6) الوضع الأساسي (أخبار وتحليلات حتى 11 ديسمبر 2026)</h2>
+    <ul>
+      <li>السهم نازل أكثر من 50% منذ بداية السنة وقرب أدنى مستوى في 52 أسبوع (أدنى مستوى منذ يناير 2023).</li>
+      <li>السبب الرئيسي: توقعات أضعف لنمو العقود (cRPO)، ضغط على هوامش GAAP، ومخاوف من منافسة الذكاء الاصطناعي، مع موجة بيع عامة في أسهم البرمجيات (Salesforce وWorkday أيضاً).</li>
+      <li>المحللون: من 49 محلل، الأغلبية Buy/Strong Buy مع تخفيض الأهداف. متوسط الهدف المذكور قرابة 163$، وKeyBanc متشائم (Underweight، هدف 80$).</li>
+      <li>RSI قرب 29 = منطقة تشبع بيعي، وهذا غالباً يسبق ارتداد مؤقت — لكنه ليس إشارة انعكاس اتجاه بحد ذاته.</li>
+    </ul>
+    <div class="note">مصادر: Yahoo Finance، Benzinga، 24/7 Wall St، MarketBeat، Nasdaq. تحقق دائماً من التقارير الرسمية للشركة.</div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const f2 = x => (x==null||!isFinite(x)) ? '—' : Number(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = x => (x==null||!isFinite(x)) ? '—' : (x>=0?'+':'')+(x*100).toFixed(2)+'%';
+const cls = x => x>0?'up':(x<0?'dn':'');
+let D = null;   // {date,o,h,l,c,v}[] ascending
+let A = null;   // analysis results
+
+function showTab(t){ $('tab-api').classList.toggle('hidden',t!=='api'); $('tab-csv').classList.toggle('hidden',t!=='csv'); }
+
+/* ---------- position ---------- */
+function pos(){
+  const price = +$('price').value;
+  let avg = +$('avgCost').value;
+  const loss = +$('lossPct').value/100;
+  if(!(avg>0)) avg = price/(1-loss);
+  const sh = +$('shares').value||0;
+  return {price, avg, sh, lossPct:(price-avg)/avg, lossUsd:(avg-price)*sh, needGain:avg/price-1};
+}
+function stat(k,v,c=''){ return `<div class="stat"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`; }
+
+/* ---------- indicators ---------- */
+const sma=(a,n)=>a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((s,x)=>s+x,0)/n);
+function ema(a,n){const k=2/(n+1);let out=[],p=null,start=a.findIndex(x=>x!=null);
+  a.forEach((x,i)=>{ if(x==null||i<start+n-1){out.push(null);return;}
+    if(p==null){p=a.slice(i-n+1,i+1).reduce((s,y)=>s+y,0)/n;} else p=x*k+p*(1-k); out.push(p);});return out;}
+function rsi(c,n=14){let out=Array(c.length).fill(null),g=0,l=0;
+  for(let i=1;i<c.length;i++){const d=c[i]-c[i-1],up=Math.max(d,0),dn=Math.max(-d,0);
+    if(i<=n){g+=up;l+=dn;if(i===n){g/=n;l/=n;out[i]=100-100/(1+g/(l||1e-9));}}
+    else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n;out[i]=100-100/(1+g/(l||1e-9));}}
+  return out;}
+function atr(d,n=14){let out=Array(d.length).fill(null),a=null,tr=[];
+  for(let i=0;i<d.length;i++){const t=i?Math.max(d[i].h-d[i].l,Math.abs(d[i].h-d[i-1].c),Math.abs(d[i].l-d[i-1].c)):d[i].h-d[i].l;tr.push(t);
+    if(i===n-1)a=tr.reduce((s,x)=>s+x,0)/n; else if(i>=n)a=(a*(n-1)+t)/n; out[i]=a;}
+  return out;}
+function adx(d,n=14){const len=d.length;let pdm=[0],ndm=[0],tr=[d[0].h-d[0].l];
+  for(let i=1;i<len;i++){const u=d[i].h-d[i-1].h,w=d[i-1].l-d[i].l;pdm.push(u>w&&u>0?u:0);ndm.push(w>u&&w>0?w:0);
+    tr.push(Math.max(d[i].h-d[i].l,Math.abs(d[i].h-d[i-1].c),Math.abs(d[i].l-d[i-1].c)));}
+  let sT=0,sP=0,sN=0,dx=[],pdi=Array(len).fill(null),ndi=Array(len).fill(null),out=Array(len).fill(null),ad=null;
+  for(let i=1;i<len;i++){ if(i<=n){sT+=tr[i];sP+=pdm[i];sN+=ndm[i];} else {sT=sT-sT/n+tr[i];sP=sP-sP/n+pdm[i];sN=sN-sN/n+ndm[i];}
+    if(i>=n){const p=100*sP/sT,m=100*sN/sT;pdi[i]=p;ndi[i]=m;const x=100*Math.abs(p-m)/((p+m)||1);dx.push(x);
+      if(dx.length===n)ad=dx.reduce((s,y)=>s+y,0)/n; else if(dx.length>n)ad=(ad*(n-1)+x)/n; out[i]=ad;}}
+  return {adx:out,pdi,ndi};}
+function stoch(d,n=14){const k=d.map((_,i)=>{if(i<n-1)return null;const s=d.slice(i-n+1,i+1);const hh=Math.max(...s.map(x=>x.h)),ll=Math.min(...s.map(x=>x.l));return hh===ll?50:100*(d[i].c-ll)/(hh-ll);});
+  const dd=k.map((_,i)=>i<n+1?null:(k[i]+k[i-1]+k[i-2])/3);return {k,d:dd};}
+function slope(a,n){const s=a.slice(-n).filter(x=>x!=null);if(s.length<2)return 0;const m=s.length;let sx=0,sy=0,sxy=0,sxx=0;
+  s.forEach((y,x)=>{sx+=x;sy+=y;sxy+=x*y;sxx+=x*x;});return (m*sxy-sx*sy)/(m*sxx-sx*sx);}
+
+function swings(d,w=5,look=160){const st=Math.max(w,d.length-look),hi=[],lo=[];
+  for(let i=st;i<d.length-w;i++){const s=d.slice(i-w,i+w+1);
+    if(d[i].h===Math.max(...s.map(x=>x.h)))hi.push(d[i].h);
+    if(d[i].l===Math.min(...s.map(x=>x.l)))lo.push(d[i].l);}
+  return {hi,lo};}
+function cluster(arr,tol){arr=[...arr].sort((a,b)=>a-b);const g=[];arr.forEach(x=>{const last=g[g.length-1];if(last&&Math.abs(x-last.m)/last.m<tol){last.v.push(x);last.m=last.v.reduce((s,y)=>s+y,0)/last.v.length;}else g.push({m:x,v:[x]});});
+  return g.map(x=>({p:x.m,touches:x.v.length}));}
+
+/* ---------- analysis ---------- */
+function analyze(){
+  const c=D.map(x=>x.c),n=c.length-1,last=D[n];
+  const s20=sma(c,20),s50=sma(c,50),s200=sma(c,200),e12=ema(c,12),e26=ema(c,26);
+  const macd=c.map((_,i)=>e12[i]!=null&&e26[i]!=null?e12[i]-e26[i]:null),sig=ema(macd,9),hist=macd.map((m,i)=>m!=null&&sig[i]!=null?m-sig[i]:null);
+  const R=rsi(c),AT=atr(D),AX=adx(D),ST=stoch(D);
+  const sd20=c.map((_,i)=>i<19?null:Math.sqrt(c.slice(i-19,i+1).reduce((s,x)=>s+(x-s20[i])**2,0)/20));
+  const bbU=s20.map((m,i)=>m==null?null:m+2*sd20[i]),bbL=s20.map((m,i)=>m==null?null:m-2*sd20[i]);
+  let obv=[0];for(let i=1;i<=n;i++)obv.push(obv[i-1]+(c[i]>c[i-1]?D[i].v:c[i]<c[i-1]?-D[i].v:0));
+  const y=D.slice(-252),hi52=Math.max(...y.map(x=>x.h)),lo52=Math.min(...y.map(x=>x.l));
+  const P=(last.h+last.l+last.c)/3,piv={P,R1:2*P-last.l,S1:2*P-last.h,R2:P+(last.h-last.l),S2:P-(last.h-last.l)};
+  const sw=swings(D),sup=cluster(sw.lo,.02).filter(x=>x.p<last.c).sort((a,b)=>b.p-a.p).slice(0,3),
+        res=cluster(sw.hi,.02).filter(x=>x.p>last.c).sort((a,b)=>a.p-b.p).slice(0,3);
+  const ch=k=>c[n-k]?c[n]/c[n-k]-1:null;
+
+  // signals: [name, value, vote(-1..1), category, explanation]
+  const S=[];const add=(nm,val,vote,cat,ex)=>S.push({nm,val,vote,cat,ex});
+  if(s200[n]!=null){add('السعر مقابل متوسط 200',f2(s200[n]),c[n]>s200[n]?1:-1,'trend',c[n]>s200[n]?'فوق المتوسط الطويل = اتجاه عام صاعد':'تحت المتوسط الطويل = اتجاه عام هابط');
+    add('تقاطع 50/200',s50[n]>s200[n]?'ذهبي':'موت',s50[n]>s200[n]?1:-1,'trend',s50[n]>s200[n]?'متوسط 50 فوق 200':'متوسط 50 تحت 200 (Death Cross)');}
+  if(s50[n]!=null)add('السعر مقابل متوسط 50',f2(s50[n]),c[n]>s50[n]?1:-1,'trend','الاتجاه المتوسط (شهرين-3 شهور)');
+  if(s20[n]!=null)add('ميل متوسط 20',slope(s20,5)>0?'صاعد':'هابط',slope(s20,5)>0?1:-1,'trend','الاتجاه القصير');
+  if(AX.adx[n]!=null)add('ADX (قوة الاتجاه)',AX.adx[n].toFixed(1)+(AX.pdi[n]>AX.ndi[n]?' (+DI أعلى)':' (−DI أعلى)'),AX.adx[n]>25?(AX.pdi[n]>AX.ndi[n]?1:-1):0,'trend',AX.adx[n]>25?'اتجاه قوي':'اتجاه ضعيف / تذبذب');
+  if(hist[n]!=null)add('MACD',`${macd[n].toFixed(2)} / إشارة ${sig[n].toFixed(2)}`,hist[n]>0?1:-1,'momentum',(hist[n]>0?'MACD فوق خط الإشارة':'MACD تحت خط الإشارة')+(hist[n]>hist[n-1]?' — الزخم يتحسن':' — الزخم يضعف'));
+  if(hist[n]!=null)add('هستوقرام MACD',hist[n]>hist[n-1]?'يتحسن':'يضعف',hist[n]>hist[n-1]?1:-1,'momentum','تغير الزخم');
+  if(R[n]!=null)add('RSI 14',R[n].toFixed(1),R[n]<30?1:R[n]>70?-1:0,'rebound',R[n]<30?'تشبع بيعي — ارتداد محتمل':R[n]>70?'تشبع شرائي':'منطقة محايدة');
+  if(ST.d[n]!=null)add('ستوكاستك',`K ${ST.k[n].toFixed(0)} / D ${ST.d[n].toFixed(0)}`,ST.k[n]<25&&ST.k[n]>ST.d[n]?1:ST.k[n]>80&&ST.k[n]<ST.d[n]?-1:0,'rebound',ST.k[n]<25?(ST.k[n]>ST.d[n]?'تشبع بيعي مع تقاطع صاعد':'تشبع بيعي بدون تأكيد'):ST.k[n]>80?'تشبع شرائي':'محايد');
+  if(bbL[n]!=null)add('بولينجر',`${f2(bbL[n])} – ${f2(bbU[n])}`,c[n]<bbL[n]?1:c[n]>bbU[n]?-1:0,'rebound',c[n]<bbL[n]?'تحت الحد السفلي — ممتد بشدة':c[n]>bbU[n]?'فوق الحد العلوي':'داخل النطاق');
+  const dist52=(c[n]-lo52)/lo52;add('القرب من قاع 52 أسبوع',pct(dist52),dist52<.05?1:0,'rebound',dist52<.05?'عند القاع — إما دعم أو كسر':'');
+  add('OBV (حجم التداول)',slope(obv,20)>0?'تجميع':'تصريف',slope(obv,20)>0?1:-1,'momentum',slope(obv,20)>0?'الحجم يدعم الشراء':'الحجم يميل للبيع');
+
+  const sc=cat=>S.filter(s=>s.cat===cat).reduce((t,s)=>t+s.vote,0);
+  const trend=sc('trend'),mom=sc('momentum'),reb=sc('rebound');
+  A={c,n,last,s20,s50,s200,bbU,bbL,R,AT,hi52,lo52,piv,sup,res,S,trend,mom,reb,atr:AT[n],ch,obv};
+  $('hi52').value=hi52.toFixed(2);$('lo52').value=lo52.toFixed(2);$('price').value=last.c.toFixed(2);
+  renderAnalysis();
+}
+
+function renderAnalysis(){
+  const a=A;$('anaEmpty').classList.add('hidden');$('anaBody').classList.remove('hidden');
+  let v,cl,txt;
+  if(a.trend>=2&&a.mom>=1){v='📈 الاتجاه صاعد — الاحتفاظ/الشراء مدعوم فنياً';cl='v-up';txt='المتوسطات والزخم في صالحك.';}
+  else if(a.trend<=-2&&(a.reb>=2||(a.reb>=1&&a.mom>=1))){v='⚠️ اتجاه هابط لكن تشبع بيعي — ارتداد مؤقت محتمل';cl='v-wr';txt='مناسب فقط لصفقة مضاربية صغيرة بوقف خسارة صارم لاقتناص الارتداد. لا تعزز بقوة قبل ما يرجع فوق متوسط 50.';}
+  else if(a.trend<=-2){v='📉 الاتجاه هابط — لا تعزز الآن، انتظر إشارة انعكاس';cl='v-dn';txt='انتظر: تقاطع MACD صاعد + إغلاق فوق متوسط 20 + RSI يطلع فوق 40، أو ثبات واضح على دعم.';}
+  else {v='↔️ محايد / تذبذب';cl='v-wr';txt='لا اتجاه واضح؛ اشتغل على الدعوم والمقاومات.';}
+  $('verdict').innerHTML=`<div class="verdict ${cl}">${v}</div><div>${txt}</div>
+    <div style="margin:8px 0">نقاط الاتجاه: <b class="${cls(a.trend)}">${a.trend}</b> · الزخم: <b class="${cls(a.mom)}">${a.mom}</b> · فرص الارتداد: <b class="${cls(a.reb)}">${a.reb}</b></div>`;
+  $('indStats').innerHTML=stat('آخر إغلاق ('+a.last.date+')',f2(a.last.c))+stat('أسبوع',pct(a.ch(5)),cls(a.ch(5)))+stat('شهر',pct(a.ch(21)),cls(a.ch(21)))+stat('3 شهور',pct(a.ch(63)),cls(a.ch(63)))
+    +stat('RSI',a.R[a.n]?.toFixed(1),a.R[a.n]<30?'up':a.R[a.n]>70?'dn':'')+stat('ATR (تذبذب يومي)',f2(a.atr)+' ('+(a.atr/a.last.c*100).toFixed(1)+'%)');
+  $('sigTable').innerHTML='<tr><th>المؤشر</th><th>القيمة</th><th>الإشارة</th><th>التفسير</th></tr>'+a.S.map(s=>`<tr><td>${s.nm}</td><td class="n">${s.val}</td><td><span class="pill ${s.vote>0?'p-up':s.vote<0?'p-dn':'p-n'}">${s.vote>0?'إيجابي':s.vote<0?'سلبي':'محايد'}</span></td><td class="note">${s.ex}</td></tr>`).join('');
+  const L=[...a.res.map((r,i)=>['مقاومة '+(i+1),r.p,`لمسها ${r.touches} مرة`]).reverse(),['Pivot R2',a.piv.R2,'ارتكاز يومي'],['Pivot R1',a.piv.R1,'ارتكاز يومي'],['Pivot P',a.piv.P,''],['Pivot S1',a.piv.S1,''],['Pivot S2',a.piv.S2,''],...a.sup.map((s,i)=>['دعم '+(i+1),s.p,`لمسه ${s.touches} مرة`])];
+  $('levels').innerHTML='<tr><th>المستوى</th><th>السعر</th><th>المسافة</th><th></th></tr>'+L.map(l=>`<tr><td>${l[0]}</td><td class="n">${f2(l[1])}</td><td class="n ${cls(l[1]-a.last.c)}">${pct(l[1]/a.last.c-1)}</td><td class="note">${l[2]}</td></tr>`).join('');
+  drawChart();
+}
+
+function drawChart(){
+  const cv=$('chart'),g=cv.getContext('2d'),W=cv.width,H=cv.height,a=A,N=Math.min(260,a.c.length),st=a.c.length-N;
+  const series=[a.c,a.s50,a.s200,a.bbU,a.bbL].map(s=>s.slice(st));
+  const all=series.flat().filter(x=>x!=null).concat(a.sup.map(s=>s.p),a.res.map(r=>r.p));
+  const mx=Math.max(...all)*1.02,mn=Math.min(...all)*.98,pad=70;
+  const X=i=>pad+(W-pad*1.5)*i/(N-1),Y=p=>20+(H-50)*(1-(p-mn)/(mx-mn));
+  g.clearRect(0,0,W,H);g.font='22px sans-serif';g.fillStyle='#8b9bab';g.strokeStyle='#1e2935';g.lineWidth=1;
+  for(let k=0;k<=5;k++){const p=mn+(mx-mn)*k/5;g.beginPath();g.moveTo(pad,Y(p));g.lineTo(W,Y(p));g.stroke();g.fillText(p.toFixed(0),5,Y(p)+7);}
+  const line=(s,col,w,dash=[])=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash);g.beginPath();let on=false;s.forEach((v,i)=>{if(v==null)return;on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));on=true;});g.stroke();g.setLineDash([]);};
+  line(series[3],'#475569',2);line(series[4],'#475569',2);line(series[2],'#a78bfa',3);line(series[1],'#fb923c',3);line(series[0],'#f1f5f9',3);
+  a.sup.forEach(s=>{line(Array(N).fill(s.p),'#22c55e',2,[10,8]);});a.res.forEach(r=>{line(Array(N).fill(r.p),'#ef4444',2,[10,8]);});
+  const p=pos();if(p.avg<mx){line(Array(N).fill(p.avg),'#38bdf8',2,[4,6]);g.fillStyle='#38bdf8';g.fillText('متوسط شرائك '+p.avg.toFixed(2),W-300,Y(p.avg)-8);}
+}
+
+/* ---------- fib (works without history) ---------- */
+function renderFib(){
+  const hi=+$('hi52').value,lo=+$('lo52').value,price=+$('price').value;if(!(hi>lo))return;
+  const lv=[0,.236,.382,.5,.618,.786,1];
+  $('fibTable').innerHTML='<tr><th>المستوى</th><th>السعر</th><th>من السعر الحالي</th></tr>'+lv.map(r=>{const p=lo+(hi-lo)*r;return `<tr><td>${(r*100).toFixed(1)}%${r===0?' (القاع)':r===1?' (القمة)':''}</td><td class="n">${f2(p)}</td><td class="n ${cls(p-price)}">${pct(p/price-1)}</td></tr>`;}).join('');
+}
+
+/* ---------- recovery plan ---------- */
+function renderPlan(){
+  const p=pos();
+  $('avgCost').placeholder=p.avg.toFixed(2);
+  $('posStats').innerHTML=stat('متوسط شرائك',f2(p.avg))+stat('خسارتك الآن',pct(p.lossPct),'dn')+stat('خسارتك بالدولار',f2(-p.lossUsd),'dn')
+    +stat('الارتفاع المطلوب للتعادل',pct(p.needGain),'wr')+stat('سعر التعادل',f2(p.avg));
+  const atrV=A?A.atr:p.price*0.035;  // fallback ≈3.5% daily range
+  const sup1=A&&A.sup[0]?A.sup[0].p:+$('lo52').value;
+  const buyP=+$('buyP').value||p.price;
+  let stop=+$('stopP').value; if(!(stop>0)){stop=Math.min(sup1-atrV*0.5,buyP-2*atrV);}
+  $('buyP').placeholder=p.price.toFixed(2);$('stopP').placeholder=stop.toFixed(2);
+  const riskPer=buyP-stop,maxRisk=+$('maxRisk').value||0,nRisk=riskPer>0?Math.floor(maxRisk/riskPer):0;
+  // targets
+  const T=[];
+  T.push(['هدف 1 (ارتداد 1.5×ATR)',buyP+1.5*atrV]);
+  if(A){ if(A.res[0])T.push(['هدف 2 (أول مقاومة)',A.res[0].p]); if(A.s50[A.n]&&A.s50[A.n]>buyP)T.push(['هدف 3 (متوسط 50)',A.s50[A.n]]); }
+  const hi=+$('hi52').value,lo=+$('lo52').value;if(hi>lo)T.push(['فيبو 23.6%',lo+(hi-lo)*.236],['فيبو 38.2%',lo+(hi-lo)*.382]);
+  T.push(['سعر تعادلك الحالي',p.avg]);
+  T.sort((a,b)=>a[1]-b[1]);
+  const rows=T.filter(t=>t[1]>buyP).map(([nm,t])=>{
+    const need=p.sh*(p.avg-t)/(t-buyP); // shares to add so whole position breaks even at t
+    const needN=need>0?Math.ceil(need):0, cost=needN*buyP, lossIfStop=needN*(buyP-stop);
+    const posPL=p.sh*(t-p.avg)+nRisk*(t-buyP);
+    return `<tr><td>${nm}</td><td class="n">${f2(t)}</td><td class="n">${pct(t/buyP-1)}</td><td class="n">${needN?needN.toLocaleString():'0 (تعادل أصلاً)'}</td><td class="n">${f2(cost)}</td><td class="n dn">${f2(-lossIfStop)}</td><td class="n ${cls(posPL)}">${f2(posPL)}</td></tr>`;}).join('');
+  $('plan').innerHTML=`<div class="grid">${stat('شراء عند',f2(buyP))}${stat('وقف الخسارة المقترح',f2(stop),'dn')}${stat('مخاطرة السهم الواحد',f2(riskPer))}${stat('الكمية الآمنة حسب مخاطرتك',nRisk+' سهم','wr')}</div>
+   <table style="margin-top:10px"><tr><th>الهدف</th><th>سعر البيع</th><th>الصعود المطلوب</th><th>أسهم تشتريها ليتعادل كل مركزك عند هذا السعر</th><th>تكلفتها</th><th>خسارة إضافية لو ضرب الوقف</th><th>ربح/خسارة كل المركز لو اشتريت الكمية الآمنة وبعت هنا</th></tr>${rows}</table>
+   <div class="note">مثال القراءة: عمود "أسهم تشتريها" = الكمية اللي لو اشتريتها الآن عند ${f2(buyP)} وبعت كل أسهمك عند الهدف، تطلع بدون خسارة. قارنها بعمود الخسارة الإضافية لو السعر نزل للوقف. لو الكمية المطلوبة أكبر بكثير من "الكمية الآمنة"، فالتعويض السريع غير واقعي ويحتاج وقت.</div>`;
+  // averaging table
+  const ks=[.25,.5,1,2];
+  $('avgTable').innerHTML='<tr><th>تعزيز</th><th>أسهم إضافية</th><th>التكلفة</th><th>المتوسط الجديد</th><th>الصعود المطلوب للتعادل</th><th>خسارة إضافية لو نزل 15%</th></tr>'+ks.map(k=>{const N=Math.round(p.sh*k),na=(p.sh*p.avg+N*buyP)/(p.sh+N);return `<tr><td>${k*100}%</td><td class="n">${N}</td><td class="n">${f2(N*buyP)}</td><td class="n">${f2(na)}</td><td class="n wr">${pct(na/buyP-1)}</td><td class="n dn">${f2(-N*buyP*.15)}</td></tr>`;}).join('');
+  // free scenario
+  const xN=+$('xN').value||0,xT=+$('xT').value||0,tot=p.sh+xN,na=(p.sh*p.avg+xN*buyP)/tot,pl=tot*(xT-na);
+  $('scen').innerHTML=`<div class="grid">${stat('متوسطك الجديد',f2(na))}${stat('ربح/خسارة كل المركز عند '+f2(xT),f2(pl),cls(pl))}${stat('الصفقة الجديدة وحدها',f2(xN*(xT-buyP)),cls(xT-buyP))}${stat('لو ضرب الوقف '+f2(stop),f2(tot*(stop-na)),'dn')}</div>`;
+  renderOptions(p,stop,atrV);
+}
+
+function renderOptions(p,stop,atrV){
+  const down=A&&A.trend<=-2;
+  $('options').innerHTML=`<table>
+  <tr><th>الخيار</th><th>متى يكون منطقي</th><th>المخاطرة</th></tr>
+  <tr><td><b>أ) أحتفظ ولا أسوي شي</b></td><td>لو مقتنع بالشركة على المدى الطويل (سنة+) والمبلغ ما تحتاجه. تحتاج ${pct(p.needGain)} للتعادل.</td><td>ممكن ينزل أكثر؛ ما تخسر زيادة بس رأس مالك محجوز.</td></tr>
+  <tr><td><b>ب) أعزز بكمية صغيرة محسوبة</b></td><td>${down?'<span class="wr">الاتجاه هابط حالياً — الأفضل تنتظر تأكيد ارتداد، أو تقسّم الشراء على 2-3 دفعات.</span>':'الاتجاه يدعم.'} حدد وقف خسارة (${f2(stop)}) والتزم فيه.</td><td>محدودة بمبلغ المخاطرة اللي حددته فوق.</td></tr>
+  <tr><td><b>ج) أبيع (كامل أو جزء)</b></td><td>لو كسر قاع 52 أسبوع (${f2(+$('lo52').value)}) بإغلاق يومي واضح، أو تحتاج الفلوس، أو لقيت فرصة أقوى. البيع الجزئي عند الارتدادات (المقاومات) يخفف المخاطرة.</td><td>تثبّت الخسارة، لكن توقف النزيف. (الخسارة المحققة ممكن تفيدك ضريبياً حسب بلدك).</td></tr>
+  </table>
+  <ul class="note">
+   <li>❌ لا تضاعف المركز كله دفعة وحدة بهدف "أعوض بسرعة" — هذا أشهر سبب لتحول خسارة 27% إلى 50%+.</li>
+   <li>✅ قاعدة عملية: لا تخاطر بأكثر من 1-2% من محفظتك في أي صفقة تعزيز.</li>
+   <li>✅ إشارات تأكيد الانعكاس اللي تنتظرها: إغلاق فوق متوسط 20 يوم، تقاطع MACD صاعد، RSI فوق 50، حجم تداول عالي بالأيام الخضراء.</li>
+  </ul>`;
+}
+
+/* ---------- data loading ---------- */
+function setData(rows,src){
+  rows=rows.filter(r=>isFinite(r.c)&&r.c>0).sort((a,b)=>a.date<b.date?-1:1);
+  if(rows.length<60){$('dataMsg').innerHTML='<span class="dn">البيانات قليلة ('+rows.length+' يوم). نحتاج 60 يوم على الأقل، ويفضل 250+.</span>';return;}
+  rows.forEach(r=>{if(!isFinite(r.h))r.h=r.c;if(!isFinite(r.l))r.l=r.c;if(!isFinite(r.v))r.v=0;});
+  D=rows;$('dataMsg').innerHTML=`<span class="up">✔ تم تحميل ${rows.length} يوم من ${src} (من ${rows[0].date} إلى ${rows[rows.length-1].date})</span>`;
+  analyze();renderFib();renderPlan();
+}
+function num(s){if(s==null)return NaN;s=String(s).replace(/[",$\s]/g,'');let m=1;if(/[kK]$/.test(s))m=1e3;if(/[mM]$/.test(s))m=1e6;if(/[bB]$/.test(s))m=1e9;return parseFloat(s)*m;}
+function normDate(s){s=s.replace(/"/g,'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const d=new Date(s);return isNaN(d)?s:d.toISOString().slice(0,10);}
+function splitCSV(line){const out=[];let cur='',q=false;for(const ch of line){if(ch==='"'){q=!q;continue;}if(ch===','&&!q){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out;}
+function loadCSV(){
+  const lines=$('csv').value.trim().split(/\r?\n/).filter(Boolean);if(lines.length<2)return;
+  const h=splitCSV(lines[0]).map(x=>x.trim().toLowerCase());
+  const ix=names=>h.findIndex(x=>names.includes(x));
+  const iD=ix(['date','datetime','التاريخ']),iC=ix(['close','price','close/last','الإغلاق','آخر سعر']),iO=ix(['open']),iH=ix(['high']),iL=ix(['low']),iV=ix(['volume','vol.']);
+  if(iD<0||iC<0){$('dataMsg').innerHTML='<span class="dn">ما لقيت أعمدة Date و Close في أول سطر.</span>';return;}
+  setData(lines.slice(1).map(l=>{const c=splitCSV(l);return {date:normDate(c[iD]),o:num(c[iO]),h:num(c[iH]),l:num(c[iL]),c:num(c[iC]),v:num(c[iV])};}),'CSV');
+}
+async function fetchLive(){
+  const key=$('apikey').value.trim(),sym=$('sym').value.trim().toUpperCase();if(!key){$('dataMsg').textContent='اكتب API Key أولاً';return;}
+  localStorage.setItem('td_key',key);$('dataMsg').textContent='جاري الجلب...';
+  try{const r=await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=1day&outputsize=400&apikey=${encodeURIComponent(key)}`);
+    const j=await r.json();if(j.status!=='ok')throw new Error(j.message||'خطأ');
+    setData(j.values.map(v=>({date:v.datetime,o:+v.open,h:+v.high,l:+v.low,c:+v.close,v:+v.volume})),'Twelve Data');
+  }catch(e){$('dataMsg').innerHTML='<span class="dn">فشل الجلب: '+e.message+' — جرّب لصق CSV.</span>';}
+}
+
+/* ---------- wiring ---------- */
+['price','lossPct','shares','hi52','lo52','buyP','stopP','maxRisk','xN','xT'].forEach(id=>$(id).addEventListener('input',()=>{renderFib();renderPlan();if(A)drawChart();}));
+$('avgCost').addEventListener('input',()=>{renderPlan();if(A)drawChart();});
+$('sym').addEventListener('input',()=>$('symTitle').textContent=$('sym').value.toUpperCase());
+$('apikey').value=localStorage.getItem('td_key')||'';
+renderFib();renderPlan();
+</script>
+</body>
+</html>
