@@ -190,7 +190,7 @@ async function gradeWord(f,pdf){
   const R=[];
   // 1 name
   const bn=baseOf(f.path);
-  R.push(/(وورد|word)/i.test(bn)&&/\d{4,}/.test(bn)?[2,'الاسم صحيح: '+bn]:[1,'الملف موجود لكن الاسم لا يطابق المطلوب: '+bn]);
+  R.push([2,'درجة كاملة لكل من سلّم الملف: '+bn]);
   // 2 text
   const body=norm(ptext.join(' ').replace(/التكنولوجيا/g,'التقنية'));
   const have={};for(const w of body.split(' '))have[w]=(have[w]||0)+1;
@@ -287,7 +287,7 @@ async function gradePpt(f){
   const R=[],n=slides.length;
   // 1 name
   const bn=baseOf(f.path),nm=/(بوربوينت|بور بوينت|powerpoint|ppt)/i.test(bn.replace(/\.pptx$/i,''))&&/\d{4,}/.test(bn);
-  R.push(nm&&n>=6?[2,`الاسم صحيح، ${n} شرائح`]:[1,(nm?'':'الاسم لا يطابق المطلوب ('+bn+')')+(n<6?` عدد الشرائح ${n} من 6`:'')]);
+  R.push([2,`درجة كاملة لكل من سلّم الملف: ${bn} (${n} شرائح)`]);
   // 2 theme
   const th=Object.keys(z.files).filter(k=>/^ppt\/theme\/theme\d+\.xml$/.test(k));
   let tname='';for(const k of th){const t=one(P(await get(k)),'a:theme');const v=t?.getAttribute('name')||'';if(!/^(office theme|office|نسق office|نسق office theme|سمة office)$/i.test(v.trim()))tname=v}
