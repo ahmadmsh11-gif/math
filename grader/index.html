@@ -30,6 +30,12 @@ main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 60px}
 .btn:focus-visible,select:focus-visible{outline:3px solid var(--org);outline-offset:2px}
 .priv{font-size:14px;color:var(--mute);margin:8px 0 0}
 @media(max-width:720px){#drop{grid-template-columns:1fr}#drop svg{max-width:220px}}
+.hint{font-size:14px;color:var(--mute);margin:8px 0}
+#rost{margin:14px 0 0;border:1px solid var(--line,#c9dcdc);border-radius:12px;padding:10px 14px;background:var(--card,#fff)}
+#rost summary{cursor:pointer;font-weight:700;color:var(--deep)}
+#rosterTxt{width:100%;box-sizing:border-box;font:15px/1.8 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line,#c9dcdc);background:transparent;color:inherit}
+#missing{margin:10px 0 0;font-weight:700;color:var(--bad)}
+.idnote{display:block;font-size:13px;font-weight:700;color:var(--warn)}
 #status{margin:18px 0 0;font-weight:700;color:var(--deep);min-height:1.6em}
 #sum{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
 #sum div{background:var(--card);border-radius:14px;padding:14px 18px;border:1px solid var(--line)}
@@ -102,6 +108,11 @@ select{font:700 16px Tajawal,sans-serif;min-height:44px;padding:4px 8px;border-r
     </div>
   </div>
   <p id="status" aria-live="polite"></p>
+  <details id="rost"><summary>قائمة المتدربين (<span id="rN">0</span>): تُستخدم لمطابقة الملف بالاسم إذا كان الرقم التدريبي فيه خطأ</summary>
+    <p class="hint">كل سطر: الرقم التدريبي ثم الاسم. أضف «(منسحب)» بعد اسم من انسحب. تُحفظ التعديلات تلقائيًا.</p>
+    <textarea id="rosterTxt" rows="10" dir="rtl" spellcheck="false" aria-label="قائمة المتدربين"></textarea>
+  </details>
+  <p id="missing"></p>
 
   <div id="sum">
     <div><b id="sN">0</b><span>متدرب</span></div>
@@ -141,6 +152,8 @@ const kid=(el,t)=>el?[...el.children].find(c=>c.tagName===t)||null:null;
 const txt=el=>all(el,'w:t').map(t=>t.textContent).join('');
 const atxt=el=>all(el,'a:t').map(t=>t.textContent).join('');
 let rows=[];
+const ROSTER0=``;
+let rosterTxt=ROSTER0,roster=[];
 
 /* ---------- file intake ---------- */
 const exts=/\.(docx|pptx|pdf|zip)$/i;
@@ -176,6 +189,17 @@ function toks(x){return String(x).split(/[_\s\-.()\[\]،,+]+/).filter(w=>w&&!STR
 const idOf=k=>(String(k).match(/\d{5,}/)||[''])[0];
 const idsOf=a=>[...new Set(a.join(' ').match(/\d{5,}/g)||[])];
 const sameKey=(a,b)=>{const ia=idOf(a),ib=idOf(b);if(ia&&ib)return ia===ib;return norm(nameOf(a)).replace(/\s/g,'')===norm(nameOf(b)).replace(/\s/g,'')};
+function parseRoster(t){roster=String(t).split(/\n/).map(l=>{const m=l.match(/(\d{5,})/);if(!m)return null;const out=/منسحب|انسحب|سحب/.test(l);const name=l.replace(m[1],'').replace(/\((?:تم سحبه|منسحب|انسحب)\)|منسحب/g,'').replace(/[\t,،]+/g,' ').replace(/\s+/g,' ').trim();return{id:m[1],name,out,tk:norm(name).split(' ').filter(w=>w&&!/^(بن|ابن|ال|ال)$/.test(w))}}).filter(Boolean)}
+function resolve(ids,nm){
+  const hit=roster.find(r=>ids.includes(r.id));if(hit)return{r:hit,byName:false};
+  const tk=norm(nm).split(' ').filter(w=>w&&!/^\d+$/.test(w)&&!/^(بن|ابن)$/.test(w));
+  if(tk.length<2)return null;
+  const sc=roster.map(r=>({r,n:tk.filter(t=>r.tk.some(x=>near(t,x)||near(t.replace(/^ال/,''),x.replace(/^ال/,'')))).length}));
+  const full=sc.filter(x=>x.n===tk.length);
+  if(full.length===1)return{r:full[0].r,byName:true};
+  if(full.length>1){const fn=full.filter(x=>near(tk[0],x.r.tk[0])&&near(tk[tk.length-1],x.r.tk[x.r.tk.length-1]));if(fn.length===1)return{r:fn[0].r,byName:true}}
+  return null;
+}
 const nameOf=k=>toks(k).filter(w=>!/^\d+$/.test(w)).join(' ').replace(/\d{5,}/g,'').trim();
 const baseOf=p=>p.split('/').pop().replace(/^.*?_assignsubmission_file_/,'');
 
@@ -372,11 +396,17 @@ async function run(list){
     st.textContent=`جاري التصحيح ${i+1} من ${keys.length}: ${nameOf(k)}`;
     const g=groups[k],dx=g.find(f=>/\.docx$/i.test(f.path)),px=g.find(f=>/\.pptx$/i.test(f.path)),pf=g.find(f=>/\.pdf$/i.test(f.path));
     const nid=idsOf([k,...g.map(f=>baseOf(f.path))]);
-    let r=rows.find(x=>{const xi=idsOf([x.key||'',...x.files]);return xi.length&&nid.length?xi.some(v=>nid.includes(v)):sameKey(x.key||x.name,k)});
+    const fname=[nameOf(k),...g.map(f=>nameOf(baseOf(f.path).replace(/\.[^.]+$/,'')))].sort((a,b)=>b.length-a.length)[0];
+    const rs=resolve(nid,fname);
+    let r=rs?rows.find(x=>x.rid===rs.r.id):null;
+    if(!r)r=rows.find(x=>!x.rid&&(()=>{const xi=idsOf([x.key||'',...x.files]);return xi.length&&nid.length?xi.some(v=>nid.includes(v)):sameKey(x.key||x.name,k)})());
     if(r)nUpd++;else{nNew++;r={key:k,name:nameOf(k),files:[],w:null,p:null,pdf:null,wbd:null,open:false};rows.push(r)}
     if(!r.key)r.key=k;
-    if(nameOf(k).length>r.name.length)r.name=nameOf(k);
-    r.id=idsOf([...g.map(f=>baseOf(f.path)),k,...r.files]).sort((a,b)=>b.length-a.length)[0]||r.id||'';
+    if(rs){r.rid=rs.r.id;r.id=rs.r.id;r.name=rs.r.name;
+      if(rs.byName){const bad=nid.filter(v=>v!==rs.r.id);r.idNote=bad.length?`الرقم في الملف (${bad.join('، ')}) خطأ، طوبق بالاسم`:'لا يوجد رقم تدريبي في الملف، طوبق بالاسم'}}
+    else{if(nameOf(k).length>r.name.length)r.name=nameOf(k);
+      r.id=idsOf([...g.map(f=>baseOf(f.path)),k,...r.files]).sort((a,b)=>b.length-a.length)[0]||r.id||'';
+      if(roster.length)r.idNote='غير موجود في قائمة المتدربين، تحقق من الاسم والرقم'}
     for(const f of g){const b=baseOf(f.path),ext=b.split('.').pop().toLowerCase();r.files=r.files.filter(x=>x.split('.').pop().toLowerCase()!==ext);r.files.push(b)}
     if(pf)r.pdf=await checkPdf(pf);
     if(dx){
@@ -408,16 +438,19 @@ function render(){
     const pdfc=r.pdf===undefined?'':r.pdf&&r.pdf.ok?(r.pdf.word?'<span class="chip ok">PDF ✓</span> ':'<span class="chip">تحقق من مصدر الـ PDF</span> '):r.pdf?'<span class="chip miss">PDF تالف</span> ':'<span class="chip miss">بلا PDF</span> ';
     const miss=(!r.w?'<span class="chip miss">ينقص الوورد</span> ':'')+(!r.p?'<span class="chip miss">ينقص البوربوينت</span> ':'');
     const others=rows.map((o,j)=>j===i?'':`<option value="${j}">${esc(o.name)}</option>`).join('');
-    return `<tr class="row" data-i="${i}" tabindex="0" aria-expanded="${r.open}"><td>${i+1}</td><td><b>${esc(r.name||'بدون اسم')}</b>${r.id?`<span class="tid">${esc(r.id)}</span>`:''}<div class="files">${esc(r.files.join(' · '))}</div></td><td class="n">${cell('w',W)}</td><td class="n">${cell('p',Pp)}</td><td class="tot">${W+Pp}<small>/40</small></td><td class="hide-s">${miss}${pdfc}${fl?`<span class="chip">${fl} بنود</span>`:'<span class="chip ok">لا شيء</span>'}</td></tr>`+
+    return `<tr class="row" data-i="${i}" tabindex="0" aria-expanded="${r.open}"><td>${i+1}</td><td><b>${esc(r.name||'بدون اسم')}</b>${r.id?`<span class="tid">${esc(r.id)}</span>`:''}${r.idNote?`<span class="idnote">${esc(r.idNote)}</span>`:''}<div class="files">${esc(r.files.join(' · '))}</div></td><td class="n">${cell('w',W)}</td><td class="n">${cell('p',Pp)}</td><td class="tot">${W+Pp}<small>/40</small></td><td class="hide-s">${miss}${pdfc}${fl?`<span class="chip">${fl} بنود</span>`:'<span class="chip ok">لا شيء</span>'}</td></tr>`+
     (r.open?`<tr class="det"><td colspan="6"><div class="det-grid"><div class="part"><h3><span>Word</span><span>${W} / 20</span></h3>${qHtml(r,'w',QW,i)}</div><div class="part"><h3><span>PowerPoint</span><span>${Pp} / 20</span></h3>${qHtml(r,'p',QP,i)}</div></div>${rows.length>1?`<label class="merge">ملفات نفس المتدرب ظهرت في صفين؟ ادمج هذا الصف مع: <select data-merge="${i}"><option value="">اختر المتدرب</option>${others}</select></label>`:''}</td></tr>`:'');
   }).join('');
+  const miss2=rows.length?roster.filter(x=>!x.out&&!rows.some(r=>r.rid===x.id)):[];
+  $('missing').textContent=miss2.length?`لم يُرفق أي ملف لـ ${miss2.length}: ${miss2.map(x=>x.name).join('، ')}`:'';
+  $('rN').textContent=roster.length;
   const tots=rows.map(r=>sum(r.w)+sum(r.p));
   $('sN').textContent=rows.length;
   $('sAvg').textContent=rows.length?(tots.reduce((a,b)=>a+b,0)/rows.length).toFixed(1):0;
   $('sFull').textContent=tots.filter(t=>t>=36).length;
   $('sRev').textContent=rows.reduce((t,r)=>t+(r.w||[]).concat(r.p||[]).filter(q=>q.f).length,0);
 }
-function save(){try{window.claude?.hot?.snapshot?.(()=>({rows}))}catch(e){}}
+function save(){try{window.claude?.hot?.snapshot?.(()=>({rows,rosterTxt}))}catch(e){}}
 
 /* ---------- events ---------- */
 const drop=$('drop'),inp=$('file');
@@ -435,7 +468,7 @@ $('tb').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)r
     for(const k of['w','p'])if(!dst[k]&&src[k])dst[k]=src[k];
     if(src.pdf&&!(dst.pdf&&dst.pdf.ok)){dst.pdf=src.pdf;if(dst.wbd==null)dst.wbd=src.wbd;if(dst.w&&dst.wbd!=null&&!/^\(عدّلها المدرب\)/.test(dst.w[9].why)){const [s2,why,f]=w10(dst.wbd,dst.pdf);dst.w[9]={s:s2,why,f:!!f}}}
     if(dst.wbd==null)dst.wbd=src.wbd;
-    if(!dst.id)dst.id=src.id;if((src.name||'').length>(dst.name||'').length)dst.name=src.name;dst.files=dst.files.concat(src.files.filter(f=>!dst.files.includes(f)));dst.open=true;
+    if(!dst.id)dst.id=src.id;if(!dst.rid&&src.rid){dst.rid=src.rid;dst.name=src.name;dst.id=src.id}if(!dst.rid&&(src.name||'').length>(dst.name||'').length)dst.name=src.name;dst.files=dst.files.concat(src.files.filter(f=>!dst.files.includes(f)));dst.open=true;
     rows.splice(+s.dataset.merge,1);$('status').textContent=`دُمج «${src.name}» مع «${dst.name}».`;render();save();return}const q=rows[+s.dataset.r][s.dataset.p][+s.dataset.i];q.s=+s.value;q.f=false;q.why=q.why.replace(/^\(عدّلها المدرب\) /,'');q.why='(عدّلها المدرب) '+q.why;render();save()});
 function tsv(){
   const h=['م','اسم المتدرب','الرقم التدريبي',...QW.map((q,i)=>'W'+(i+1)),'Word (20)',...QP.map((q,i)=>'P'+(i+1)),'PowerPoint (20)','المجموع (40)'];
@@ -448,7 +481,8 @@ $('copy').addEventListener('click',async()=>{
 });
 $('clear').addEventListener('click',()=>{rows=[];$('copybox').style.display='none';$('status').textContent='';render();save()});
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',rows.map((r,i)=>({'م':i+1,'اسم المتدرب':r.name,'الرقم التدريبي':r.id||'','Word':r.w?sum(r.w):'لم يُرفق','PowerPoint':r.p?sum(r.p):'لم يُرفق','PDF':r.pdf&&r.pdf.ok?(r.pdf.word?'نعم':'تحقق منه'):'لا','المجموع':sum(r.w)+sum(r.p),'تفاصيل':(r.w||[]).map((q,j)=>`W${j+1}=${q.s} ${q.why}`).concat((r.p||[]).map((q,j)=>`P${j+1}=${q.s} ${q.why}`)).join(' | ')}))));
-const start=d=>{if(d&&Array.isArray(d.rows)){rows=d.rows;render()}};
+const start=d=>{if(d&&typeof d.rosterTxt==='string')rosterTxt=d.rosterTxt;$('rosterTxt').value=rosterTxt;parseRoster(rosterTxt);if(d&&Array.isArray(d.rows))rows=d.rows;render()};
+$('rosterTxt').addEventListener('input',e=>{rosterTxt=e.target.value;parseRoster(rosterTxt);render();save()});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
