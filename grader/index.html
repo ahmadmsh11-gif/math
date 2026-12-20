@@ -52,6 +52,10 @@ td.tot{font:800 22px Cairo,sans-serif;color:var(--ink);white-space:nowrap}
 .chip.ok{background:var(--soft);color:var(--good)}
 .chip.miss{background:light-dark(#fde5e1,#3a1a16);color:var(--bad)}
 .files{font-size:13px;color:var(--mute)}
+.dash{font-size:13px;font-weight:700;color:var(--bad)}
+.wait{margin:8px 0;padding:12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:700}
+.merge{display:block;margin-top:12px;font-size:14px;color:var(--mute)}
+.merge select{font:inherit;margin-inline-start:6px;padding:4px 8px;border-radius:8px}
 tr.det td{background:var(--bg);padding:16px}
 .det-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media(max-width:820px){.det-grid{grid-template-columns:1fr}}
@@ -88,7 +92,7 @@ select{font:700 16px Tajawal,sans-serif;min-height:44px;padding:4px 8px;border-r
       <h2>اسحب ملف التسليمات هنا</h2>
       <ol>
         <li>من المنصة: الواجب ← التسليمات ← <b>تنزيل كل التسليمات</b>.</li>
-        <li>اسحب الملف المضغوط (ZIP) كما هو إلى هذا المربع، أو ملفات docx وpptx وpdf مباشرة.</li>
+        <li>اسحب الملف المضغوط (ZIP) كما هو إلى هذا المربع، أو ملفات docx وpptx وpdf مباشرة. يمكنك رفع ملفات المتدرب واحدًا تلو الآخر؛ الملف الذي يحمل الاسم أو الرقم التدريبي نفسه يُضاف إلى صف المتدرب ذاته.</li>
         <li>راجع الدرجات، عدّل ما تشاء، ثم انسخ الكشف إلى Excel.</li>
       </ol>
       <button class="btn" id="pick" type="button">اختيار الملفات</button>
@@ -164,11 +168,14 @@ function keyOf(path){
   if(path.includes('/'))return path.split('/')[0];
   return path.replace(/\.[^.]+$/,'').replace(/[_\s-]*(وورد|بوربوينت|بور بوينت|word|powerpoint|ppt)[_\s-]*/gi,'').replace(/^_+|_+$/g,'')||path;
 }
+const idOf=k=>(String(k).match(/\d{5,}/)||[''])[0];
+const idsOf=a=>[...new Set(a.join(' ').match(/\d{5,}/g)||[])];
+const sameKey=(a,b)=>{const ia=idOf(a),ib=idOf(b);if(ia&&ib)return ia===ib;return norm(nameOf(a)).replace(/\s/g,'')===norm(nameOf(b)).replace(/\s/g,'')};
 const nameOf=k=>k.replace(/_\d+$/,'').replace(/_/g,' ').trim();
 const baseOf=p=>p.split('/').pop().replace(/^.*?_assignsubmission_file_/,'');
 
 /* ---------- Word ---------- */
-async function gradeWord(f,hasPdf){
+async function gradeWord(f,pdf){
   const z=await JSZip.loadAsync(f.buf);
   const get=async n=>z.file(n)?z.file(n).async('string'):'';
   const raw=await get('word/document.xml');
@@ -246,8 +253,26 @@ async function gradeWord(f,hasPdf){
   R.push(hTxt&&pg?[2,'رأس فيه نص + رقم صفحة']:hTxt||pg?[1,hTxt?'لا يوجد رقم صفحة':'الرأس فارغ']:[0,'لا رأس ولا رقم صفحة']);
   // 10 borders + pdf
   const bd=/<w:pgBorders/.test(raw);
-  R.push(bd&&hasPdf?[2,'حدود صفحة + ملف PDF']:bd||hasPdf?[1,bd?'لم يُرفق ملف PDF':'لا توجد حدود صفحة']:[0,'لا حدود ولا PDF']);
+  R.push(w10(bd,pdf));R.bd=bd;
   return R;
+}
+
+/* ---------- PDF ---------- */
+async function checkPdf(f){
+  const u=new Uint8Array(f.buf);let s='';for(let i=0;i<u.length;i+=65536)s+=String.fromCharCode.apply(null,u.subarray(i,i+65536));
+  if(!/^\s*%PDF-/.test(s.slice(0,1024)))return{ok:false,name:baseOf(f.path)};
+  const pages=(s.match(/\/Type\s*\/Page(?![s\w])/g)||[]).length;
+  const word=/Microsoft[^)\n]{0,12}Word|Word for Microsoft 365|<xmp:CreatorTool>[^<]*Word/i.test(s);
+  return{ok:true,word,pages,name:baseOf(f.path)};
+}
+function w10(bd,pdf){
+  const has=pdf&&pdf.ok,pg=has&&pdf.pages?` (${pdf.pages} صفحة)`:'';
+  const pw=has?(pdf.word?'ملف PDF محفوظ من Word'+pg:'ملف PDF موجود لكن لم أتأكد أنه محفوظ من Word، افتحه وتحقق'+pg):pdf?'ملف PDF تالف أو ليس PDF':'لم يُرفق ملف PDF';
+  const flag=has&&!pdf.word?1:0;
+  if(bd&&has)return[2,'حدود صفحة + '+pw,flag];
+  if(bd)return[1,pw];
+  if(has)return[1,'لا توجد حدود صفحة، '+pw,flag];
+  return[0,'لا حدود، '+pw];
 }
 
 /* ---------- PowerPoint ---------- */
@@ -334,39 +359,54 @@ async function run(list){
   const groups={};
   for(const f of files){const k=keyOf(f.path);(groups[k]=groups[k]||[]).push(f)}
   const keys=Object.keys(groups).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'ar'));
-  const out=[];
+  const Q=a=>a.map(([s,why,f])=>({s,why,f:!!f}));
+  let nNew=0,nUpd=0;
   for(const [i,k] of keys.entries()){
     st.textContent=`جاري التصحيح ${i+1} من ${keys.length}: ${nameOf(k)}`;
-    const g=groups[k],dx=g.find(f=>/\.docx$/i.test(f.path)),px=g.find(f=>/\.pptx$/i.test(f.path)),pdf=g.some(f=>/\.pdf$/i.test(f.path));
-    let w,p;
-    try{w=dx?await gradeWord(dx,pdf):zero(QW,'لم يُرفق ملف وورد')}catch(e){w=zero(QW,'تعذّر فتح ملف الوورد (تالف أو محمي بكلمة مرور)');w[0][2]=1}
-    try{p=px?await gradePpt(px):zero(QP,'لم يُرفق ملف بوربوينت')}catch(e){p=zero(QP,'تعذّر فتح ملف البوربوينت (تالف أو محمي بكلمة مرور)');p[0][2]=1}
-    out.push({name:nameOf(k),files:g.map(f=>baseOf(f.path)),w:w.map(([s,why,f])=>({s,why,f:!!f})),p:p.map(([s,why,f])=>({s,why,f:!!f})),open:false});
+    const g=groups[k],dx=g.find(f=>/\.docx$/i.test(f.path)),px=g.find(f=>/\.pptx$/i.test(f.path)),pf=g.find(f=>/\.pdf$/i.test(f.path));
+    const nid=idsOf([k,...g.map(f=>baseOf(f.path))]);
+    let r=rows.find(x=>{const xi=idsOf([x.key||'',...x.files]);return xi.length&&nid.length?xi.some(v=>nid.includes(v)):sameKey(x.key||x.name,k)});
+    if(r)nUpd++;else{nNew++;r={key:k,name:nameOf(k),files:[],w:null,p:null,pdf:null,wbd:null,open:false};rows.push(r)}
+    if(!r.key)r.key=k;
+    for(const f of g){const b=baseOf(f.path),ext=b.split('.').pop().toLowerCase();r.files=r.files.filter(x=>x.split('.').pop().toLowerCase()!==ext);r.files.push(b)}
+    if(pf)r.pdf=await checkPdf(pf);
+    if(dx){
+      try{const w=await gradeWord(dx,r.pdf);r.w=Q(w);r.wbd=w.bd}
+      catch(e){r.w=Q(zero(QW,'تعذّر فتح ملف الوورد (تالف أو محمي بكلمة مرور)'));r.w[0].f=true}
+    }else if(pf&&r.w&&r.wbd!=null&&!/^\(عدّلها المدرب\)/.test(r.w[9].why)){const [s2,why,f]=w10(r.wbd,r.pdf);r.w[9]={s:s2,why,f:!!f}}
+    if(px){
+      try{r.p=Q(await gradePpt(px))}
+      catch(e){r.p=Q(zero(QP,'تعذّر فتح ملف البوربوينت (تالف أو محمي بكلمة مرور)'));r.p[0].f=true}
+    }
   }
-  rows=rows.concat(out);
-  st.textContent=`تم تصحيح ${out.length} متدرب. افتح أي صف لترى سبب كل درجة وتعدّلها.`+(skipped.length?` تجاهلتُ ${skipped.length} ملف بصيغة غير مدعومة${old.length?' (منها doc أو ppt قديمة: احفظها docx وpptx)':''}.`:'');
+  rows.sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+  st.textContent=(nNew?`أُضيف ${nNew} متدرب`:'')+(nNew&&nUpd?' و':'')+(nUpd?`أُكمل ملف ${nUpd} متدرب موجود`:'')+'. افتح أي صف لترى سبب كل درجة وتعدّلها.'+(skipped.length?` تجاهلتُ ${skipped.length} ملف بصيغة غير مدعومة${old.length?' (منها doc أو ppt قديمة: احفظها docx وpptx)':''}.`:'');
   render();save();
 }
 
 /* ---------- render ---------- */
-const sum=a=>a.reduce((t,q)=>t+q.s,0);
+const sum=a=>a?a.reduce((t,q)=>t+q.s,0):0;
 function qHtml(r,part,qs,ri){
+  if(!r[part])return `<p class="wait">لم يُرفق ملف ${part==='w'?'الوورد':'البوربوينت'} بعد. أرفقه بنفس اسم المتدرب أو رقمه التدريبي وسيُضاف هنا تلقائيًا.</p>`;
   return r[part].map((q,i)=>`<div class="q s${q.s}${q.f?' flag':''}"><span class="k">س${i+1}</span><div class="t"><b>${esc(qs[i])}</b><span class="why">${q.f?'راجعها: ':''}${esc(q.why)}</span></div><select data-r="${ri}" data-p="${part}" data-i="${i}" aria-label="درجة ${esc(qs[i])}">${[0,1,2].map(v=>`<option${v===q.s?' selected':''}>${v}</option>`).join('')}</select></div>`).join('');
 }
 function render(){
   const tb=$('tb'),has=rows.length;
   $('tbl').style.display=has?'':'none';$('bar').style.display=has?'flex':'none';$('sum').style.display=has?'grid':'none';
   tb.innerHTML=rows.map((r,i)=>{
-    const W=sum(r.w),Pp=sum(r.p),fl=r.w.concat(r.p).filter(q=>q.f).length;
-    const miss=!r.files.some(f=>/\.docx$/i.test(f))||!r.files.some(f=>/\.pptx$/i.test(f));
-    return `<tr class="row" data-i="${i}" tabindex="0" aria-expanded="${r.open}"><td>${i+1}</td><td><b>${esc(r.name)}</b><div class="files">${esc(r.files.join(' · '))}</div></td><td class="n">${W}<small>/20</small></td><td class="n">${Pp}<small>/20</small></td><td class="tot">${W+Pp}<small>/40</small></td><td class="hide-s">${miss?'<span class="chip miss">ملف ناقص</span> ':''}${fl?`<span class="chip">${fl} بنود</span>`:'<span class="chip ok">لا شيء</span>'}</td></tr>`+
-    (r.open?`<tr class="det"><td colspan="6"><div class="det-grid"><div class="part"><h3><span>Word</span><span>${W} / 20</span></h3>${qHtml(r,'w',QW,i)}</div><div class="part"><h3><span>PowerPoint</span><span>${Pp} / 20</span></h3>${qHtml(r,'p',QP,i)}</div></div></td></tr>`:'');
+    const W=sum(r.w),Pp=sum(r.p),fl=(r.w||[]).concat(r.p||[]).filter(q=>q.f).length;
+    const cell=(part,v)=>r[part]?`${v}<small>/20</small>`:'<span class="dash">لم يُرفق</span>';
+    const pdfc=r.pdf===undefined?'':r.pdf&&r.pdf.ok?(r.pdf.word?'<span class="chip ok">PDF ✓</span> ':'<span class="chip">تحقق من مصدر الـ PDF</span> '):r.pdf?'<span class="chip miss">PDF تالف</span> ':'<span class="chip miss">بلا PDF</span> ';
+    const miss=(!r.w?'<span class="chip miss">ينقص الوورد</span> ':'')+(!r.p?'<span class="chip miss">ينقص البوربوينت</span> ':'');
+    const others=rows.map((o,j)=>j===i?'':`<option value="${j}">${esc(o.name)}</option>`).join('');
+    return `<tr class="row" data-i="${i}" tabindex="0" aria-expanded="${r.open}"><td>${i+1}</td><td><b>${esc(r.name)}</b><div class="files">${esc(r.files.join(' · '))}</div></td><td class="n">${cell('w',W)}</td><td class="n">${cell('p',Pp)}</td><td class="tot">${W+Pp}<small>/40</small></td><td class="hide-s">${miss}${pdfc}${fl?`<span class="chip">${fl} بنود</span>`:'<span class="chip ok">لا شيء</span>'}</td></tr>`+
+    (r.open?`<tr class="det"><td colspan="6"><div class="det-grid"><div class="part"><h3><span>Word</span><span>${W} / 20</span></h3>${qHtml(r,'w',QW,i)}</div><div class="part"><h3><span>PowerPoint</span><span>${Pp} / 20</span></h3>${qHtml(r,'p',QP,i)}</div></div>${rows.length>1?`<label class="merge">ملفات نفس المتدرب ظهرت في صفين؟ ادمج هذا الصف مع: <select data-merge="${i}"><option value="">اختر المتدرب</option>${others}</select></label>`:''}</td></tr>`:'');
   }).join('');
   const tots=rows.map(r=>sum(r.w)+sum(r.p));
   $('sN').textContent=rows.length;
   $('sAvg').textContent=rows.length?(tots.reduce((a,b)=>a+b,0)/rows.length).toFixed(1):0;
   $('sFull').textContent=tots.filter(t=>t>=36).length;
-  $('sRev').textContent=rows.reduce((t,r)=>t+r.w.concat(r.p).filter(q=>q.f).length,0);
+  $('sRev').textContent=rows.reduce((t,r)=>t+(r.w||[]).concat(r.p||[]).filter(q=>q.f).length,0);
 }
 function save(){try{window.claude?.hot?.snapshot?.(()=>({rows}))}catch(e){}}
 
@@ -379,12 +419,18 @@ inp.addEventListener('change',()=>{const l=[...inp.files];inp.value='';if(l.leng
 for(const ev of['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')});
 for(const ev of['dragleave','drop'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')});
 drop.addEventListener('drop',e=>{const l=[...e.dataTransfer.files];if(l.length)run(l).catch(er=>{$('status').textContent='حدث خطأ أثناء التصحيح: '+(er&&er.message||er)});else $('status').textContent='لم يصل أي ملف. إن سحبتها من OneDrive في المتصفح فنزّلها إلى الجهاز أولًا ثم اسحبها من المجلد.'});
-$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr.row');if(!tr)return;const r=rows[+tr.dataset.i];r.open=!r.open;render()});
+$('tb').addEventListener('click',e=>{if(e.target.closest('select,label'))return;const tr=e.target.closest('tr.row');if(!tr)return;const r=rows[+tr.dataset.i];r.open=!r.open;render()});
 $('tb').addEventListener('keydown',e=>{const tr=e.target.closest('tr.row');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tr.click()}});
-$('tb').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const q=rows[+s.dataset.r][s.dataset.p][+s.dataset.i];q.s=+s.value;q.f=false;q.why=q.why.replace(/^\(عدّلها المدرب\) /,'');q.why='(عدّلها المدرب) '+q.why;render();save()});
+$('tb').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;
+  if(s.dataset.merge!=null){if(s.value==='')return;const src=rows[+s.dataset.merge],dst=rows[+s.value];
+    for(const k of['w','p'])if(!dst[k]&&src[k])dst[k]=src[k];
+    if(src.pdf&&!(dst.pdf&&dst.pdf.ok)){dst.pdf=src.pdf;if(dst.wbd==null)dst.wbd=src.wbd;if(dst.w&&dst.wbd!=null&&!/^\(عدّلها المدرب\)/.test(dst.w[9].why)){const [s2,why,f]=w10(dst.wbd,dst.pdf);dst.w[9]={s:s2,why,f:!!f}}}
+    if(dst.wbd==null)dst.wbd=src.wbd;
+    dst.files=dst.files.concat(src.files.filter(f=>!dst.files.includes(f)));dst.open=true;
+    rows.splice(+s.dataset.merge,1);$('status').textContent=`دُمج «${src.name}» مع «${dst.name}».`;render();save();return}const q=rows[+s.dataset.r][s.dataset.p][+s.dataset.i];q.s=+s.value;q.f=false;q.why=q.why.replace(/^\(عدّلها المدرب\) /,'');q.why='(عدّلها المدرب) '+q.why;render();save()});
 function tsv(){
   const h=['م','اسم المتدرب',...QW.map((q,i)=>'W'+(i+1)),'Word (20)',...QP.map((q,i)=>'P'+(i+1)),'PowerPoint (20)','المجموع (40)'];
-  return [h,...rows.map((r,i)=>[i+1,r.name,...r.w.map(q=>q.s),sum(r.w),...r.p.map(q=>q.s),sum(r.p),sum(r.w)+sum(r.p)])].map(a=>a.join('\t')).join('\n');
+  return [h,...rows.map((r,i)=>[i+1,r.name,...(r.w?r.w.map(q=>q.s):QW.map(()=>'')),r.w?sum(r.w):'',...(r.p?r.p.map(q=>q.s):QP.map(()=>'')),r.p?sum(r.p):'',sum(r.w)+sum(r.p)])].map(a=>a.join('\t')).join('\n');
 }
 $('copy').addEventListener('click',async()=>{
   const t=tsv(),box=$('copybox');
@@ -392,7 +438,7 @@ $('copy').addEventListener('click',async()=>{
   catch(e){box.value=t;box.style.display='block';box.focus();box.select();$('status').textContent='انسخ الكشف من المربع أدناه (Ctrl + C) ثم الصقه في Excel.'}
 });
 $('clear').addEventListener('click',()=>{rows=[];$('copybox').style.display='none';$('status').textContent='';render();save()});
-addEventListener('claude:export',e=>e.detail.setRows('#tbl',rows.map((r,i)=>({'م':i+1,'اسم المتدرب':r.name,'Word':sum(r.w),'PowerPoint':sum(r.p),'المجموع':sum(r.w)+sum(r.p),'تفاصيل':r.w.map((q,j)=>`W${j+1}=${q.s} ${q.why}`).concat(r.p.map((q,j)=>`P${j+1}=${q.s} ${q.why}`)).join(' | ')}))));
+addEventListener('claude:export',e=>e.detail.setRows('#tbl',rows.map((r,i)=>({'م':i+1,'اسم المتدرب':r.name,'Word':r.w?sum(r.w):'لم يُرفق','PowerPoint':r.p?sum(r.p):'لم يُرفق','PDF':r.pdf&&r.pdf.ok?(r.pdf.word?'نعم':'تحقق منه'):'لا','المجموع':sum(r.w)+sum(r.p),'تفاصيل':(r.w||[]).map((q,j)=>`W${j+1}=${q.s} ${q.why}`).concat((r.p||[]).map((q,j)=>`P${j+1}=${q.s} ${q.why}`)).join(' | ')}))));
 const start=d=>{if(d&&Array.isArray(d.rows)){rows=d.rows;render()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
