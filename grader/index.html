@@ -124,7 +124,8 @@ select{font:700 16px Tajawal,sans-serif;min-height:44px;padding:4px 8px;border-r
   <div id="bar">
     <h2>كشف الدرجات</h2>
     <div class="acts">
-      <button class="btn" id="copy" type="button">نسخ الكشف لـ Excel</button>
+      <button class="btn" id="xlsx" type="button" hidden>تنزيل ملف Excel</button>
+      <button class="btn alt" id="copy" type="button">نسخ الكشف</button>
       <button class="btn alt" id="clear" type="button">مسح النتائج</button>
     </div>
   </div>
@@ -478,8 +479,35 @@ function tsv(){
 }
 $('copy').addEventListener('click',async()=>{
   const t=tsv(),box=$('copybox');
-  try{await navigator.clipboard.writeText(t);$('status').textContent='نُسخ الكشف. افتح Excel واضغط Ctrl + V.';box.style.display='none'}
-  catch(e){box.value=t;box.style.display='block';box.focus();box.select();$('status').textContent='انسخ الكشف من المربع أدناه (Ctrl + C) ثم الصقه في Excel.'}
+  try{await navigator.clipboard.writeText(t);$('status').textContent='نُسخ الكشف. افتح Excel واضغط Ctrl + V.';box.style.display='none';return}catch(e){}
+  box.value=t;box.style.display='block';box.focus();box.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  $('status').textContent=ok?'نُسخ الكشف. افتح Excel واضغط Ctrl + V.':'المتصفح منع النسخ التلقائي: النص محدد في المربع أدناه، اضغط Ctrl + C (أو اضغط عليه مطولًا في الجوال واختر نسخ) ثم الصقه في Excel.';
+});
+/* ---------- xlsx ---------- */
+async function buildXlsx(){
+  const data=tsv().split('\n').map(l=>l.split('\t'));
+  const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
+  const x=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const sheet=data.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,ci)=>{if(v==='')return '';const ref=col(ci)+(ri+1),st=ri===0?' s="1"':'';
+    return v!==''&&/^\d+(\.\d+)?$/.test(v)&&ci!==2?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t>${x(v)}</t></is></c>`}).join('')+'</row>').join('');
+  const widths=data[0].map((h,i)=>`<col min="${i+1}" max="${i+1}" width="${i===1?30:i===2?14:/\(/.test(h)?13:6}" customWidth="1"/>`).join('');
+  const z=new JSZip();
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+  z.file('xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="الدرجات" sheetId="1" r:id="rId1"/></sheets></workbook>');
+  z.file('xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2A8A8A"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+  z.file('xl/worksheets/sheet1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths}</cols><sheetData>${sheet}</sheetData></worksheet>`);
+  return z.generateAsync({type:'blob'});
+}
+let dl=null;
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}if(dl)$('xlsx').hidden=false})();
+$('xlsx').addEventListener('click',async()=>{
+  if(!dl)return;
+  const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  try{const b=await buildXlsx();await dl.save({filename:`درجات-الاختبار-العملي-${day}.xlsx`,data:b});$('status').textContent='تم تنزيل ملف Excel.'}
+  catch(e){const c=e&&e.code;$('status').textContent=c==='declined'?'أُلغي التنزيل.':c==='rate_limited'?'انتظر لحظة ثم اضغط مرة ثانية.':c==='host_unavailable'?'هذا التطبيق لا يحفظ الملفات؛ افتح الصفحة من المتصفح أو الكمبيوتر، أو استخدم زر «نسخ الكشف».':'تعذّر التنزيل هنا، استخدم زر «نسخ الكشف» والصقه في Excel.'}
 });
 $('clear').addEventListener('click',()=>{rows=[];$('copybox').style.display='none';$('status').textContent='';render();save()});
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',rows.map((r,i)=>({'م':i+1,'اسم المتدرب':r.name,'الرقم التدريبي':r.id||'','Word':r.w?sum(r.w):'لم يُرفق','PowerPoint':r.p?sum(r.p):'لم يُرفق','PDF':r.pdf&&r.pdf.ok?(r.pdf.word?'نعم':'تحقق منه'):'لا','المجموع':sum(r.w)+sum(r.p),'تفاصيل':(r.w||[]).map((q,j)=>`W${j+1}=${q.s} ${q.why}`).concat((r.p||[]).map((q,j)=>`P${j+1}=${q.s} ${q.why}`)).join(' | ')}))));
