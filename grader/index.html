@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مصحح الاختبار العملي</title>
+<meta name="claude:search" content="أداة تصحيح آلي لاختبار عملي في Word وPowerPoint. يسحب المدرب ملفات المتدربين أو الملف المضغوط من المنصة، فتقرأ الصفحة كل ملف داخل المتصفح وتعطي درجة كل سؤال من نموذج التصحيح مع سببها. تظهر النتائج في كشف درجات قابل للتعديل والنسخ إلى Excel، بألوان خضراء مزرقة وبرتقالية وخط عربي.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f9f9,#0f1c1c);--card:light-dark(#fff,#162828);--ink:light-dark(#18302f,#e4f1f0);--mute:light-dark(#5b7473,#9ab8b6);--teal:#2a8a8a;--deep:light-dark(#1f7272,#7fd0cf);--org:#f0a24a;--line:light-dark(#d3e6e5,#2a4645);--soft:light-dark(#e8f4f3,#1b3332);--bad:light-dark(#c0392b,#ff8a7a);--warn:light-dark(#9a5a12,#ffc27a);--warnbg:light-dark(#fdf1e3,#3a2a14);--good:light-dark(#1f7a4d,#7fe0aa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cairo,Tajawal,sans-serif;line-height:1.2;margin:0}
+header{background:var(--teal);color:#fff;border-bottom:8px solid var(--org);padding:26px max(5vw,16px) 22px}
+header h1{font-size:clamp(28px,4.4vw,44px);font-weight:800}
+header p{margin:6px 0 0;opacity:.92;font-size:17px;max-width:62ch}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+#drop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:center;background:var(--card);border:3px dashed var(--teal);border-radius:20px;padding:clamp(18px,3vw,36px);cursor:pointer;transition:background .15s}
+#drop.over{background:var(--soft);border-color:var(--org)}
+#drop:focus-visible{outline:3px solid var(--org);outline-offset:4px}
+#drop svg{width:100%;max-width:360px;height:auto;justify-self:center}
+#drop h2{font-size:clamp(22px,3vw,32px);color:var(--deep)}
+#drop ol{margin:12px 0 16px;padding-inline-start:22px;color:var(--ink)}
+#drop li{margin:4px 0}
+.btn{font:700 16px Tajawal,sans-serif;min-height:44px;padding:8px 22px;border-radius:12px;border:2px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+.btn.alt{background:transparent;color:var(--deep)}
+.btn:focus-visible,select:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.priv{font-size:14px;color:var(--mute);margin:8px 0 0}
+@media(max-width:720px){#drop{grid-template-columns:1fr}#drop svg{max-width:220px}}
+#status{margin:18px 0 0;font-weight:700;color:var(--deep);min-height:1.6em}
+#sum{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+#sum div{background:var(--card);border-radius:14px;padding:14px 18px;border:1px solid var(--line)}
+#sum b{display:block;font:800 clamp(26px,4vw,38px) Cairo,sans-serif;color:var(--deep)}
+#sum span{color:var(--mute);font-size:15px}
+#sum .w b{color:var(--warn)}
+@media(max-width:600px){#sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#bar{display:none;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0 12px}
+#bar h2{font-size:24px}
+#bar .acts{display:flex;gap:10px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th{background:var(--teal);color:#fff;font:700 15px Cairo,sans-serif;text-align:start;padding:10px 12px}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--soft)}
+td.n{font:800 20px Cairo,sans-serif;color:var(--deep);white-space:nowrap}
+td.tot{font:800 22px Cairo,sans-serif;color:var(--ink);white-space:nowrap}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:20px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
+.chip.ok{background:var(--soft);color:var(--good)}
+.chip.miss{background:light-dark(#fde5e1,#3a1a16);color:var(--bad)}
+.files{font-size:13px;color:var(--mute)}
+tr.det td{background:var(--bg);padding:16px}
+.det-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.det-grid{grid-template-columns:1fr}}
+.part{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.part h3{font-size:18px;color:var(--deep);display:flex;justify-content:space-between;margin-bottom:6px}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q .k{font:800 15px Cairo,sans-serif;color:var(--mute);padding-top:8px;width:2.2em}
+.q .t b{display:block;font-weight:700}
+.q .why{font-size:14px;color:var(--mute)}
+.q.flag .why{color:var(--warn)}
+select{font:700 16px Tajawal,sans-serif;min-height:44px;padding:4px 8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.q.s0 select{border-color:var(--bad)}.q.s1 select{border-color:var(--org)}.q.s2 select{border-color:var(--teal)}
+#copybox{display:none;width:100%;min-height:140px;margin-top:10px;font:14px monospace;direction:ltr}
+.empty{color:var(--mute);text-align:center;padding:24px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px}.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>مصحح الاختبار العملي</h1>
+  <p>معالجة النصوص والعروض التقديمية من 40 درجة. يصحح على نموذج التصحيح ويعطيك سبب كل درجة، والقرار النهائي لك.</p>
+</header>
+<main>
+  <div id="drop" tabindex="0" role="button" aria-label="اختيار ملفات التسليمات">
+    <svg viewBox="0 0 360 240" aria-hidden="true">
+      <ellipse cx="180" cy="222" rx="150" ry="12" fill="#2a8a8a" opacity=".15"/>
+      <g transform="rotate(-8 110 120)"><rect x="40" y="40" width="130" height="165" rx="12" fill="#fff" stroke="#c9dcdc" stroke-width="2"/><rect x="40" y="40" width="130" height="40" rx="12" fill="#2b579a"/><rect x="40" y="66" width="130" height="14" fill="#2b579a"/><text x="105" y="70" font-family="Cairo" font-weight="800" font-size="28" fill="#fff" text-anchor="middle">W</text><g fill="#c9dcdc"><rect x="58" y="98" width="95" height="8" rx="4"/><rect x="58" y="116" width="80" height="8" rx="4"/><rect x="58" y="134" width="95" height="8" rx="4"/><rect x="58" y="152" width="60" height="8" rx="4"/></g></g>
+      <g transform="rotate(7 250 120)"><rect x="185" y="40" width="130" height="165" rx="12" fill="#fff" stroke="#c9dcdc" stroke-width="2"/><rect x="185" y="40" width="130" height="40" rx="12" fill="#c43e1c"/><rect x="185" y="66" width="130" height="14" fill="#c43e1c"/><text x="250" y="70" font-family="Cairo" font-weight="800" font-size="28" fill="#fff" text-anchor="middle">P</text><rect x="203" y="98" width="94" height="58" rx="6" fill="#e8f4f3"/><g fill="#2a8a8a"><rect x="215" y="128" width="14" height="22"/><rect x="236" y="118" width="14" height="32"/><rect x="257" y="134" width="14" height="16"/></g><rect x="203" y="168" width="70" height="8" rx="4" fill="#c9dcdc"/></g>
+      <circle cx="292" cy="196" r="30" fill="#f0a24a"/><path d="M278 196l10 10 20-22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <h2>اسحب ملف التسليمات هنا</h2>
+      <ol>
+        <li>من المنصة: الواجب ← التسليمات ← <b>تنزيل كل التسليمات</b>.</li>
+        <li>اسحب الملف المضغوط (ZIP) كما هو إلى هذا المربع، أو ملفات docx وpptx وpdf مباشرة.</li>
+        <li>راجع الدرجات، عدّل ما تشاء، ثم انسخ الكشف إلى Excel.</li>
+      </ol>
+      <button class="btn" id="pick" type="button">اختيار الملفات</button>
+      <input id="file" type="file" multiple accept=".zip,.docx,.pptx,.pdf" hidden>
+      <p class="priv">الملفات تُقرأ داخل متصفحك فقط، ولا تُرفع إلى أي مكان.</p>
+    </div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+
+  <div id="sum">
+    <div><b id="sN">0</b><span>متدرب</span></div>
+    <div><b id="sAvg">0</b><span>متوسط الدرجة من 40</span></div>
+    <div><b id="sFull">0</b><span>حصلوا على 36 فأكثر</span></div>
+    <div class="w"><b id="sRev">0</b><span>بنود تحتاج مراجعتك</span></div>
+  </div>
+
+  <div id="bar">
+    <h2>كشف الدرجات</h2>
+    <div class="acts">
+      <button class="btn" id="copy" type="button">نسخ الكشف لـ Excel</button>
+      <button class="btn alt" id="clear" type="button">مسح النتائج</button>
+    </div>
+  </div>
+  <textarea id="copybox" readonly aria-label="الكشف للنسخ"></textarea>
+  <div class="scroll"><table id="tbl" style="display:none">
+    <thead><tr><th>م</th><th>اسم المتدرب</th><th>Word</th><th>PowerPoint</th><th>المجموع</th><th class="hide-s">تحتاج مراجعة</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const QW=['الحفظ بالاسم','كتابة النص','تنسيق العنوان','تنسيق الفقرة','القائمة النقطية','البحث والاستبدال','الصورة','الجدول','الرأس والتذييل','الحدود وPDF'];
+const QP=['الحفظ بالاسم','النسق','شريحة العنوان','القائمة النقطية','الصورة','SmartArt','المخطط','WordArt','الانتقالات','رقم الشريحة'];
+const EXPECT='التقنية في حياتنا أصبحت التقنية جزءًا أساسيًا من حياتنا اليومية، فهي تسهّل التواصل وتسرّع إنجاز الأعمال. ويُعد الحاسب الآلي من أهم أدوات العمل في المؤسسات الحديثة، لذلك يحرص المتدرب على إتقان برامجه الأساسية. من أهم برامج الحاسب: Word Excel PowerPoint';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+const P=s=>new DOMParser().parseFromString(s,'application/xml');
+const all=(el,t)=>el?[...el.getElementsByTagName(t)]:[];
+const one=(el,t)=>el?el.getElementsByTagName(t)[0]||null:null;
+const kid=(el,t)=>el?[...el.children].find(c=>c.tagName===t)||null:null;
+const txt=el=>all(el,'w:t').map(t=>t.textContent).join('');
+const atxt=el=>all(el,'a:t').map(t=>t.textContent).join('');
+let rows=[];
+
+/* ---------- file intake ---------- */
+const exts=/\.(docx|pptx|pdf|zip)$/i;
+async function collect(list){
+  const out=[];
+  for(const f of list){
+    if(/\.zip$/i.test(f.name)) await unzip(await f.arrayBuffer(),'',out);
+    else if(exts.test(f.name)) out.push({path:f.name,buf:await f.arrayBuffer()});
+  }
+  return out;
+}
+async function unzip(buf,prefix,out){
+  const z=await JSZip.loadAsync(buf);
+  for(const e of Object.values(z.files)){
+    if(e.dir||!exts.test(e.name)||/(^|\/)__MACOSX\//.test(e.name)||/(^|\/)~\$/.test(e.name))continue;
+    const b=await e.async('arraybuffer');
+    if(/\.zip$/i.test(e.name)) await unzip(b,prefix+e.name.replace(/\.zip$/i,'')+'/',out);
+    else out.push({path:prefix+e.name,buf:b});
+  }
+}
+function keyOf(path){
+  const m=path.match(/^(?:.*\/)?([^\/]*?)_assignsubmission_/);
+  if(m)return m[1];
+  if(path.includes('/'))return path.split('/')[0];
+  return path.replace(/\.[^.]+$/,'').replace(/[_\s-]*(وورد|بوربوينت|بور بوينت|word|powerpoint|ppt)[_\s-]*/gi,'').replace(/^_+|_+$/g,'')||path;
+}
+const nameOf=k=>k.replace(/_\d+$/,'').replace(/_/g,' ').trim();
+const baseOf=p=>p.split('/').pop().replace(/^.*?_assignsubmission_file_/,'');
+
+/* ---------- Word ---------- */
+async function gradeWord(f,hasPdf){
+  const z=await JSZip.loadAsync(f.buf);
+  const get=async n=>z.file(n)?z.file(n).async('string'):'';
+  const raw=await get('word/document.xml');
+  const doc=P(raw),sty=P(await get('word/styles.xml')||'<x/>'),numX=P(await get('word/numbering.xml')||'<x/>');
+  const styles={};
+  for(const s of all(sty,'w:style')){const id=s.getAttribute('w:styleId');styles[id]={name:(one(s,'w:name')?.getAttribute('w:val')||'').toLowerCase(),based:one(s,'w:basedOn')?.getAttribute('w:val'),pPr:kid(s,'w:pPr'),rPr:kid(s,'w:rPr')}}
+  const chain=(id,fn)=>{for(let i=0;id&&styles[id]&&i<8;i++,id=styles[id].based){const v=fn(styles[id]);if(v!=null)return v}return null};
+  const paras=all(doc,'w:p'),ptext=paras.map(txt);
+  const pPr=p=>kid(p,'w:pPr'),psid=p=>one(pPr(p),'w:pStyle')?.getAttribute('w:val');
+  const pval=(p,tag,attr)=>{const d=kid(pPr(p),tag);if(d)return d.getAttribute(attr);return chain(psid(p),s=>{const e=kid(s.pPr,tag);return e?e.getAttribute(attr):null})};
+  const runs=p=>all(p,'w:r').filter(r=>txt(r).trim());
+  const R=[];
+  // 1 name
+  const bn=baseOf(f.path);
+  R.push(/(وورد|word)/i.test(bn)&&/\d{4,}/.test(bn)?[2,'الاسم صحيح: '+bn]:[1,'الملف موجود لكن الاسم لا يطابق المطلوب: '+bn]);
+  // 2 text
+  const body=norm(ptext.join(' ').replace(/التكنولوجيا/g,'التقنية'));
+  const have={};for(const w of body.split(' '))have[w]=(have[w]||0)+1;
+  const exp=norm(EXPECT).split(' ');let hit=0;for(const w of exp)if(have[w]){have[w]--;hit++}
+  const ratio=hit/exp.length,pc=Math.round(ratio*100);
+  R.push(ratio>=.93?[2,`النص مكتمل (${pc}% من كلمات النص)`]:ratio>=.6?[1,`النص ناقص أو فيه أخطاء (${pc}% من الكلمات)`,1]:[0,`النص غير مكتوب أو ناقص كثيرًا (${pc}%)`]);
+  // 3 title
+  const ti=paras.findIndex(p=>/حياتنا/.test(txt(p))&&txt(p).length<40);
+  if(ti<0)R.push([0,'لم يُعثر على العنوان']);else{
+    const p=paras[ti],sid=psid(p),nm=sid&&styles[sid]?styles[sid].name:'';
+    const h=nm==='heading 1'||/^heading ?1$/i.test(sid||'');
+    const c=pval(p,'w:jc','w:val')==='center';
+    const col=runs(p).some(r=>{const e=one(kid(r,'w:rPr'),'w:color');return e&&((e.getAttribute('w:val')||'').toLowerCase()!=='auto'&&e.getAttribute('w:val')!=='000000'||e.getAttribute('w:themeColor'))});
+    const k=[h,c,col].filter(Boolean).length,miss=[!h&&'نمط عنوان 1',!c&&'التوسيط',!col&&'تغيير اللون'].filter(Boolean);
+    R.push(k===3?[2,'نمط عنوان 1 + توسيط + لون']:k===2?[1,'ينقص: '+miss.join('، '),!col?1:0]:[0,'ينقص: '+miss.join('، ')]);
+  }
+  // 4 paragraph
+  const pi=paras.findIndex(p=>/(اصبحت|أصبحت)/.test(txt(p)));
+  if(pi<0)R.push([0,'لم يُعثر على الفقرة']);else{
+    const p=paras[pi],rs=runs(p);
+    const sz=r=>{const rp=kid(r,'w:rPr');return one(rp,'w:szCs')?.getAttribute('w:val')||one(rp,'w:sz')?.getAttribute('w:val')||chain(psid(p),s=>one(s.rPr,'w:szCs')?.getAttribute('w:val')||one(s.rPr,'w:sz')?.getAttribute('w:val')||null)};
+    const s14=rs.length&&rs.filter(r=>sz(r)==='28').length>=rs.length*.7;
+    const ln=pval(p,'w:spacing','w:line'),lr=pval(p,'w:spacing','w:lineRule');
+    const sp=ln==='360'&&(!lr||lr==='auto');
+    const j=/^(both|distribute|lowKashida|mediumKashida|highKashida|thaiDistribute)$/.test(pval(p,'w:jc','w:val')||'');
+    const k=[s14,sp,j].filter(Boolean).length,miss=[!s14&&'حجم 14',!sp&&'تباعد 1.5',!j&&'محاذاة ضبط'].filter(Boolean);
+    R.push(k===3?[2,'حجم 14 + تباعد 1.5 + ضبط']:k===2?[1,'ينقص: '+miss.join('، ')]:[0,'ينقص: '+miss.join('، ')]);
+  }
+  // 5 bullets
+  const nums={},abs={};
+  for(const a of all(numX,'w:abstractNum')){const m={};for(const l of all(a,'w:lvl'))m[l.getAttribute('w:ilvl')]=one(l,'w:numFmt')?.getAttribute('w:val');abs[a.getAttribute('w:abstractNumId')]=m}
+  for(const n of all(numX,'w:num'))nums[n.getAttribute('w:numId')]=one(n,'w:abstractNumId')?.getAttribute('w:val');
+  const numPr=p=>kid(pPr(p),'w:numPr')||chain(psid(p),s=>kid(s.pPr,'w:numPr'));
+  const fmt=p=>{const np=numPr(p);if(!np)return null;const id=one(np,'w:numId')?.getAttribute('w:val'),il=one(np,'w:ilvl')?.getAttribute('w:val')||'0';if(id==='0')return null;return (abs[nums[id]]||{})[il]||'bullet'};
+  const progs=['word','excel','powerpoint'];
+  const sep=progs.map(w=>paras.find(p=>norm(txt(p))===w));
+  const okB=sep.every(p=>p&&fmt(p)==='bullet');
+  const anyL=paras.some(p=>progs.some(w=>norm(txt(p)).includes(w))&&fmt(p));
+  R.push(okB?[2,'ثلاثة أسطر بتعداد نقطي']:sep.every(p=>p&&fmt(p))?[1,'قائمة مرقمة بدل النقطية']:anyL?[1,'قائمة غير مكتملة أو البرامج ليست في أسطر منفصلة']:[0,'لا توجد قائمة نقطية']);
+  // 6 replace
+  const flat=ptext.join(' '),oldN=(flat.match(/التقنية/g)||[]).length,newN=(flat.match(/التكنولوجيا/g)||[]).length;
+  R.push(oldN===0&&newN>=2?[2,`استُبدلت في ${newN} مواضع`]:newN>=1?[1,`بقيت «التقنية» ${oldN} مرة`]:[0,'لم يُنفَّذ الاستبدال']);
+  // 7 picture
+  const pics=all(doc,'pic:pic'),legacy=all(doc,'v:imagedata').length;
+  const styled=pics.some(pc=>{const sp=one(pc,'pic:spPr');if(!sp)return false;const ef=one(sp,'a:effectLst'),ln=one(sp,'a:ln'),g=one(sp,'a:prstGeom');return (ef&&ef.children.length)||(ln&&!one(ln,'a:noFill'))||one(sp,'a:scene3d')||one(sp,'a:sp3d')||(g&&g.getAttribute('prst')!=='rect')});
+  const ext=all(doc,'wp:extent').map(e=>+e.getAttribute('cx')),big=ext.length&&Math.max(...ext)>5400000;
+  R.push(!pics.length&&!legacy?[0,'لا توجد صورة']:styled?[2,'صورة عليها نمط'+(big?' (حجمها كبير)':''),1]:[1,'صورة بلا نمط',1]);
+  // 8 table
+  const tb=all(doc,'w:tbl')[0];
+  if(!tb)R.push([0,'لا يوجد جدول']);else{
+    const t=norm(txt(tb)),data=['word','excel','powerpoint','الجداول'].every(w=>t.includes(norm(w)))&&all(tb,'w:tr').length>=3;
+    const ts=one(one(tb,'w:tblPr'),'w:tblStyle')?.getAttribute('w:val'),tn=ts&&styles[ts]?styles[ts].name:(ts||'').toLowerCase();
+    const st=ts&&!/^(table grid|normal table|tablegrid|a3)$/.test(tn);
+    R.push(data&&st?[2,'البيانات كاملة + نمط جدول']:data||st?[1,data?'بلا نمط جدول':'البيانات ناقصة']:[0,'الجدول فارغ وبلا نمط']);
+  }
+  // 9 header/footer
+  const hf=Object.keys(z.files).filter(n=>/^word\/(header|footer)\d*\.xml$/.test(n));
+  let hTxt=false,pg=false;
+  for(const n of hf){const s=await get(n);if(/header/.test(n)&&txt(P(s)).trim())hTxt=true;if(/w:instr="[^"]*PAGE|<w:instrText[^>]*>[^<]*PAGE/.test(s))pg=true}
+  R.push(hTxt&&pg?[2,'رأس فيه نص + رقم صفحة']:hTxt||pg?[1,hTxt?'لا يوجد رقم صفحة':'الرأس فارغ']:[0,'لا رأس ولا رقم صفحة']);
+  // 10 borders + pdf
+  const bd=/<w:pgBorders/.test(raw);
+  R.push(bd&&hasPdf?[2,'حدود صفحة + ملف PDF']:bd||hasPdf?[1,bd?'لم يُرفق ملف PDF':'لا توجد حدود صفحة']:[0,'لا حدود ولا PDF']);
+  return R;
+}
+
+/* ---------- PowerPoint ---------- */
+async function gradePpt(f){
+  const z=await JSZip.loadAsync(f.buf);
+  const get=async n=>z.file(n)?z.file(n).async('string'):'';
+  const rels=async n=>{const s=await get(n.replace(/([^\/]+)$/,'_rels/$1.rels'));const m={};for(const r of all(P(s||'<x/>'),'Relationship'))m[r.getAttribute('Id')]={t:r.getAttribute('Target'),type:r.getAttribute('Type')};return m};
+  const res=(base,t)=>{const p=base.split('/').slice(0,-1);for(const s of t.split('/')){if(s==='..')p.pop();else if(s!=='.')p.push(s)}return p.join('/')};
+  const pres=P(await get('ppt/presentation.xml')),pr=await rels('ppt/presentation.xml');
+  const slides=[];
+  for(const s of all(pres,'p:sldId')){const path=res('ppt/presentation.xml',pr[s.getAttribute('r:id')].t),raw=await get(path),x=P(raw),rl=await rels(path);slides.push({path,raw,x,rl:Object.values(rl).map(r=>({...r,abs:res(path,r.t)}))})}
+  const R=[],n=slides.length;
+  // 1 name
+  const bn=baseOf(f.path),nm=/(بوربوينت|بور بوينت|powerpoint|ppt)/i.test(bn.replace(/\.pptx$/i,''))&&/\d{4,}/.test(bn);
+  R.push(nm&&n>=6?[2,`الاسم صحيح، ${n} شرائح`]:[1,(nm?'':'الاسم لا يطابق المطلوب ('+bn+')')+(n<6?` عدد الشرائح ${n} من 6`:'')]);
+  // 2 theme
+  const th=Object.keys(z.files).filter(k=>/^ppt\/theme\/theme\d+\.xml$/.test(k));
+  let tname='';for(const k of th){const t=one(P(await get(k)),'a:theme');const v=t?.getAttribute('name')||'';if(!/^(office theme|office|نسق office|نسق office theme|سمة office)$/i.test(v.trim()))tname=v}
+  const bg=slides.some(s=>one(s.x,'p:bg'));
+  R.push(tname?[2,'نسق مطبق: '+tname]:bg?[1,'خلفية يدوية بدون نسق']:[0,'النسق الافتراضي (أبيض)']);
+  // 3 title slide
+  if(!n)R.push([0,'لا توجد شرائح']);else{
+    const s=slides[0],lay=s.rl.find(r=>/slideLayout$/.test(r.type));
+    const lt=lay?one(P(await get(lay.abs)),'p:sldLayout')?.getAttribute('type'):'';
+    const ps=all(s.x,'a:p').map(atxt).filter(t=>t.trim());
+    const hasT=ps.some(t=>/مهاراتي/.test(t)),other=ps.filter(t=>!/مهاراتي/.test(t)).length>0;
+    R.push(lt==='title'&&hasT&&other?[2,'تخطيط شريحة عنوان + العنوان + الاسم']:hasT||other?[1,[lt!=='title'&&'التخطيط ليس شريحة عنوان',!hasT&&'ينقص العنوان',!other&&'ينقص الاسم'].filter(Boolean).join('، ')]:[0,'الشريحة الأولى فارغة']);
+  }
+  // 4 bullets
+  const progs=['word','excel','powerpoint'];
+  const bScore=s=>{const ps=all(s.x,'a:p').filter(p=>!one(one(p,'a:pPr'),'a:buNone'));return progs.filter(w=>ps.some(p=>norm(atxt(p)).startsWith(w))).length};
+  const b2=slides[1]?bScore(slides[1]):0,bAny=Math.max(0,...slides.map(bScore));
+  R.push(b2===3?[2,'الشريحة 2 بثلاثة بنود']:bAny===3?[2,'القائمة موجودة في شريحة أخرى',1]:bAny?[1,`بنود ناقصة (${bAny} من 3)`]:[0,'لا توجد القائمة']);
+  // 5 picture
+  let pic=false,crop=false,sty=false;
+  for(const s of slides)for(const p of all(s.x,'p:pic')){pic=true;const sr=one(p,'a:srcRect');if(sr&&['l','t','r','b'].some(a=>+(sr.getAttribute(a)||0)))crop=true;const sp=one(p,'p:spPr'),ef=one(sp,'a:effectLst'),ln=one(sp,'a:ln'),g=one(sp,'a:prstGeom');if((ef&&ef.children.length)||(ln&&!one(ln,'a:noFill'))||one(sp,'a:scene3d')||one(sp,'a:sp3d')||(g&&g.getAttribute('prst')!=='rect'))sty=true;if(g&&g.getAttribute('prst')!=='rect')crop=crop||true}
+  R.push(!pic?[0,'لا توجد صورة']:crop&&sty?[2,'صورة مقصوصة عليها نمط']:[1,[!crop&&'بلا قص',!sty&&'بلا نمط'].filter(Boolean).join('، ')]);
+  // 6 SmartArt
+  let sa=false,items=0,proc=false;
+  const want=['التخطيط','التصميم','اضافه المحتوي','العرض'].map(norm);
+  for(const s of slides)for(const r of s.rl){
+    if(/diagramData$/.test(r.type)){sa=true;const t=norm(all(P(await get(r.abs)),'a:t').map(e=>e.textContent).join(' '));items=Math.max(items,want.filter(w=>t.includes(w)).length)}
+    if(/diagramLayout$/.test(r.type)){const u=one(P(await get(r.abs)),'dgm:layoutDef')?.getAttribute('uniqueId')||'';if(/process|chevron|arrow|cycle/i.test(u))proc=true}
+  }
+  R.push(!sa?[0,'لا يوجد SmartArt']:items>=4&&proc?[2,'رسم عملية بالخطوات الأربع']:items>=4?[2,'الخطوات الأربع (النوع ليس عملية)',1]:[1,`خطوات ناقصة (${items} من 4)`]);
+  // 7 chart
+  let ch=false,col=false,vals=false,tit=false;
+  for(const s of slides)for(const r of s.rl)if(/\/chart$/.test(r.type)){
+    ch=true;const c=P(await get(r.abs));
+    const bd=one(c,'c:barDir');if(one(c,'c:barChart')&&(!bd||bd.getAttribute('val')==='col'))col=true;
+    const v=all(one(c,'c:val'),'c:v').map(e=>+e.textContent);if(v.length>=3&&[4,3,3].every((x,i)=>v[i]===x))vals=true;
+    const ad=one(c,'c:autoTitleDeleted');if(one(c,'c:title')&&!(ad&&ad.getAttribute('val')==='1'))tit=true;
+  }
+  R.push(!ch?[0,'لا يوجد مخطط']:col&&vals&&tit?[2,'عمودي بالأرقام 4 و3 و3 + عنوان']:[1,[!col&&'ليس عموديًا',!vals&&'الأرقام غير مطابقة',!tit&&'بلا عنوان'].filter(Boolean).join('، ')]);
+  // 8 WordArt
+  let found=false,wa=false;
+  for(const s of slides)for(const sp of all(s.x,'p:sp')){
+    if(!/شكر/.test(atxt(sp)))continue;found=true;
+    const w=one(sp,'a:prstTxWarp');if(w&&w.getAttribute('prst')!=='textNoShape')wa=true;
+    if(all(sp,'a:rPr').some(rp=>{const ef=one(rp,'a:effectLst');return one(rp,'a:ln')||(ef&&ef.children.length)||one(rp,'a:gradFill')||one(rp,'a:pattFill')||one(rp,'a:scene3d')||one(rp,'a:sp3d')}))wa=true;
+    if(/wordart/i.test(one(sp,'p:cNvPr')?.getAttribute('name')||''))wa=true;
+  }
+  R.push(wa?[2,'«شكرًا لكم» بـ WordArt']:found?[1,'نص عادي بدون WordArt',1]:[0,'لا توجد شريحة الختام']);
+  // 9 transitions
+  const tr=slides.filter(s=>/<p:transition[\s>\/]/.test(s.raw)).length;
+  R.push(n&&tr===n?[2,'انتقال على كل الشرائح']:tr?[1,`انتقال على ${tr} من ${n} شرائح`]:[0,'لا توجد انتقالات']);
+  // 10 slide numbers
+  const sn=slides.filter(s=>/type="slidenum"/i.test(s.raw)).length;
+  R.push(n&&sn>=Math.max(1,n-1)?[2,`رقم الشريحة على ${sn} من ${n}`]:sn?[1,`رقم الشريحة على ${sn} من ${n} فقط`]:[0,'لا يوجد رقم شريحة']);
+  return R;
+}
+
+/* ---------- run ---------- */
+const zero=(qs,why)=>qs.map(()=>[0,why]);
+async function run(list){
+  const st=$('status');
+  st.textContent='جاري قراءة الملفات…';
+  let files;
+  try{files=await collect(list)}catch(e){st.textContent='تعذّر فتح الملف المضغوط. تأكد أنه ZIP سليم.';return}
+  if(!files.length){st.textContent='لم أجد ملفات docx أو pptx في ما اخترته.';return}
+  const groups={};
+  for(const f of files){const k=keyOf(f.path);(groups[k]=groups[k]||[]).push(f)}
+  const keys=Object.keys(groups).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'ar'));
+  const out=[];
+  for(const [i,k] of keys.entries()){
+    st.textContent=`جاري التصحيح ${i+1} من ${keys.length}: ${nameOf(k)}`;
+    const g=groups[k],dx=g.find(f=>/\.docx$/i.test(f.path)),px=g.find(f=>/\.pptx$/i.test(f.path)),pdf=g.some(f=>/\.pdf$/i.test(f.path));
+    let w,p;
+    try{w=dx?await gradeWord(dx,pdf):zero(QW,'لم يُرفق ملف وورد')}catch(e){w=zero(QW,'تعذّر فتح ملف الوورد (تالف أو محمي بكلمة مرور)');w[0][2]=1}
+    try{p=px?await gradePpt(px):zero(QP,'لم يُرفق ملف بوربوينت')}catch(e){p=zero(QP,'تعذّر فتح ملف البوربوينت (تالف أو محمي بكلمة مرور)');p[0][2]=1}
+    out.push({name:nameOf(k),files:g.map(f=>baseOf(f.path)),w:w.map(([s,why,f])=>({s,why,f:!!f})),p:p.map(([s,why,f])=>({s,why,f:!!f})),open:false});
+  }
+  rows=rows.concat(out);
+  st.textContent=`تم تصحيح ${out.length} متدرب. افتح أي صف لترى سبب كل درجة وتعدّلها.`;
+  render();save();
+}
+
+/* ---------- render ---------- */
+const sum=a=>a.reduce((t,q)=>t+q.s,0);
+function qHtml(r,part,qs,ri){
+  return r[part].map((q,i)=>`<div class="q s${q.s}${q.f?' flag':''}"><span class="k">س${i+1}</span><div class="t"><b>${esc(qs[i])}</b><span class="why">${q.f?'راجعها: ':''}${esc(q.why)}</span></div><select data-r="${ri}" data-p="${part}" data-i="${i}" aria-label="درجة ${esc(qs[i])}">${[0,1,2].map(v=>`<option${v===q.s?' selected':''}>${v}</option>`).join('')}</select></div>`).join('');
+}
+function render(){
+  const tb=$('tb'),has=rows.length;
+  $('tbl').style.display=has?'':'none';$('bar').style.display=has?'flex':'none';$('sum').style.display=has?'grid':'none';
+  tb.innerHTML=rows.map((r,i)=>{
+    const W=sum(r.w),Pp=sum(r.p),fl=r.w.concat(r.p).filter(q=>q.f).length;
+    const miss=!r.files.some(f=>/\.docx$/i.test(f))||!r.files.some(f=>/\.pptx$/i.test(f));
+    return `<tr class="row" data-i="${i}" tabindex="0" aria-expanded="${r.open}"><td>${i+1}</td><td><b>${esc(r.name)}</b><div class="files">${esc(r.files.join(' · '))}</div></td><td class="n">${W}<small>/20</small></td><td class="n">${Pp}<small>/20</small></td><td class="tot">${W+Pp}<small>/40</small></td><td class="hide-s">${miss?'<span class="chip miss">ملف ناقص</span> ':''}${fl?`<span class="chip">${fl} بنود</span>`:'<span class="chip ok">لا شيء</span>'}</td></tr>`+
+    (r.open?`<tr class="det"><td colspan="6"><div class="det-grid"><div class="part"><h3><span>Word</span><span>${W} / 20</span></h3>${qHtml(r,'w',QW,i)}</div><div class="part"><h3><span>PowerPoint</span><span>${Pp} / 20</span></h3>${qHtml(r,'p',QP,i)}</div></div></td></tr>`:'');
+  }).join('');
+  const tots=rows.map(r=>sum(r.w)+sum(r.p));
+  $('sN').textContent=rows.length;
+  $('sAvg').textContent=rows.length?(tots.reduce((a,b)=>a+b,0)/rows.length).toFixed(1):0;
+  $('sFull').textContent=tots.filter(t=>t>=36).length;
+  $('sRev').textContent=rows.reduce((t,r)=>t+r.w.concat(r.p).filter(q=>q.f).length,0);
+}
+function save(){try{window.claude?.hot?.snapshot?.(()=>({rows}))}catch(e){}}
+
+/* ---------- events ---------- */
+const drop=$('drop'),inp=$('file');
+$('pick').addEventListener('click',e=>{e.stopPropagation();inp.click()});
+drop.addEventListener('click',()=>inp.click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}});
+inp.addEventListener('change',()=>{if(inp.files.length)run([...inp.files]);inp.value=''});
+for(const ev of['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')});
+for(const ev of['dragleave','drop'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')});
+drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length)run([...e.dataTransfer.files])});
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr.row');if(!tr)return;const r=rows[+tr.dataset.i];r.open=!r.open;render()});
+$('tb').addEventListener('keydown',e=>{const tr=e.target.closest('tr.row');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tr.click()}});
+$('tb').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const q=rows[+s.dataset.r][s.dataset.p][+s.dataset.i];q.s=+s.value;q.f=false;q.why=q.why.replace(/^\(عدّلها المدرب\) /,'');q.why='(عدّلها المدرب) '+q.why;render();save()});
+function tsv(){
+  const h=['م','اسم المتدرب',...QW.map((q,i)=>'W'+(i+1)),'Word (20)',...QP.map((q,i)=>'P'+(i+1)),'PowerPoint (20)','المجموع (40)'];
+  return [h,...rows.map((r,i)=>[i+1,r.name,...r.w.map(q=>q.s),sum(r.w),...r.p.map(q=>q.s),sum(r.p),sum(r.w)+sum(r.p)])].map(a=>a.join('\t')).join('\n');
+}
+$('copy').addEventListener('click',async()=>{
+  const t=tsv(),box=$('copybox');
+  try{await navigator.clipboard.writeText(t);$('status').textContent='نُسخ الكشف. افتح Excel واضغط Ctrl + V.';box.style.display='none'}
+  catch(e){box.value=t;box.style.display='block';box.focus();box.select();$('status').textContent='انسخ الكشف من المربع أدناه (Ctrl + C) ثم الصقه في Excel.'}
+});
+$('clear').addEventListener('click',()=>{rows=[];$('copybox').style.display='none';$('status').textContent='';render();save()});
+addEventListener('claude:export',e=>e.detail.setRows('#tbl',rows.map((r,i)=>({'م':i+1,'اسم المتدرب':r.name,'Word':sum(r.w),'PowerPoint':sum(r.p),'المجموع':sum(r.w)+sum(r.p),'تفاصيل':r.w.map((q,j)=>`W${j+1}=${q.s} ${q.why}`).concat(r.p.map((q,j)=>`P${j+1}=${q.s} ${q.why}`)).join(' | ')}))));
+const start=d=>{if(d&&Array.isArray(d.rows)){rows=d.rows;render()}};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
