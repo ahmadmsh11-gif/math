@@ -153,7 +153,7 @@ const txt=el=>all(el,'w:t').map(t=>t.textContent).join('');
 const atxt=el=>all(el,'a:t').map(t=>t.textContent).join('');
 let rows=[];
 const ROSTER0=``;
-let rosterTxt=ROSTER0,roster=[];
+let rosterEdited=false,rosterTxt=ROSTER0,roster=[];
 
 /* ---------- file intake ---------- */
 const exts=/\.(docx|pptx|pdf|zip)$/i;
@@ -193,12 +193,14 @@ function parseRoster(t){roster=String(t).split(/\n/).map(l=>{const m=l.match(/(\
 function resolve(ids,nm){
   const hit=roster.find(r=>ids.includes(r.id));if(hit)return{r:hit,byName:false};
   const tk=norm(nm).split(' ').filter(w=>w&&!/^\d+$/.test(w)&&!/^(بن|ابن)$/.test(w));
-  if(tk.length<2)return null;
+  const dd=(a,b)=>a.length!==b.length?9:[...a].filter((c,i)=>c!==b[i]).length;
+  const nearId=()=>{if(!tk.length)return null;const c=roster.filter(r=>ids.some(v=>dd(v,r.id)<=2)&&near(tk[0],r.tk[0]));return c.length===1?{r:c[0],byName:true}:null};
+  if(tk.length<2)return nearId();
   const sc=roster.map(r=>({r,n:tk.filter(t=>r.tk.some(x=>near(t,x)||near(t.replace(/^ال/,''),x.replace(/^ال/,'')))).length}));
   const full=sc.filter(x=>x.n===tk.length);
   if(full.length===1)return{r:full[0].r,byName:true};
   if(full.length>1){const fn=full.filter(x=>near(tk[0],x.r.tk[0])&&near(tk[tk.length-1],x.r.tk[x.r.tk.length-1]));if(fn.length===1)return{r:fn[0].r,byName:true}}
-  return null;
+  return nearId();
 }
 const nameOf=k=>toks(k).filter(w=>!/^\d+$/.test(w)).join(' ').replace(/\d{5,}/g,'').trim();
 const baseOf=p=>p.split('/').pop().replace(/^.*?_assignsubmission_file_/,'');
@@ -450,7 +452,7 @@ function render(){
   $('sFull').textContent=tots.filter(t=>t>=36).length;
   $('sRev').textContent=rows.reduce((t,r)=>t+(r.w||[]).concat(r.p||[]).filter(q=>q.f).length,0);
 }
-function save(){try{window.claude?.hot?.snapshot?.(()=>({rows,rosterTxt}))}catch(e){}}
+function save(){try{window.claude?.hot?.snapshot?.(()=>({rows,rosterTxt,rosterEdited}))}catch(e){}}
 
 /* ---------- events ---------- */
 const drop=$('drop'),inp=$('file');
@@ -481,8 +483,8 @@ $('copy').addEventListener('click',async()=>{
 });
 $('clear').addEventListener('click',()=>{rows=[];$('copybox').style.display='none';$('status').textContent='';render();save()});
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',rows.map((r,i)=>({'م':i+1,'اسم المتدرب':r.name,'الرقم التدريبي':r.id||'','Word':r.w?sum(r.w):'لم يُرفق','PowerPoint':r.p?sum(r.p):'لم يُرفق','PDF':r.pdf&&r.pdf.ok?(r.pdf.word?'نعم':'تحقق منه'):'لا','المجموع':sum(r.w)+sum(r.p),'تفاصيل':(r.w||[]).map((q,j)=>`W${j+1}=${q.s} ${q.why}`).concat((r.p||[]).map((q,j)=>`P${j+1}=${q.s} ${q.why}`)).join(' | ')}))));
-const start=d=>{if(d&&typeof d.rosterTxt==='string')rosterTxt=d.rosterTxt;$('rosterTxt').value=rosterTxt;parseRoster(rosterTxt);if(d&&Array.isArray(d.rows))rows=d.rows;render()};
-$('rosterTxt').addEventListener('input',e=>{rosterTxt=e.target.value;parseRoster(rosterTxt);render();save()});
+const start=d=>{if(d&&d.rosterEdited&&typeof d.rosterTxt==='string'){rosterTxt=d.rosterTxt;rosterEdited=true}$('rosterTxt').value=rosterTxt;parseRoster(rosterTxt);if(d&&Array.isArray(d.rows))rows=d.rows;render()};
+$('rosterTxt').addEventListener('input',e=>{rosterTxt=e.target.value;rosterEdited=true;parseRoster(rosterTxt);render();save()});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
