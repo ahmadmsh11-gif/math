@@ -132,6 +132,7 @@ const EXPECT='التقنية في حياتنا أصبحت التقنية جزء�
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+const near=(a,b)=>{if(a===b)return true;if(Math.abs(a.length-b.length)>1||a.length<4)return false;let d=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(d[j]+1,n[j-1]+1,d[j-1]+(a[i-1]===b[j-1]?0:1));d=n}return d[b.length]<=1};
 const P=s=>new DOMParser().parseFromString(s,'application/xml');
 const all=(el,t)=>el?[...el.getElementsByTagName(t)]:[];
 const one=(el,t)=>el?el.getElementsByTagName(t)[0]||null:null;
@@ -196,7 +197,7 @@ async function gradeWord(f,pdf){
   const have={};for(const w of body.split(' '))have[w]=(have[w]||0)+1;
   const exp=norm(EXPECT).split(' ');let hit=0;for(const w of exp)if(have[w]){have[w]--;hit++}
   const ratio=hit/exp.length,pc=Math.round(ratio*100);
-  R.push(ratio>=.93?[2,`النص مكتمل (${pc}% من كلمات النص)`]:ratio>=.6?[1,`النص ناقص أو فيه أخطاء (${pc}% من الكلمات)`,1]:[0,`النص غير مكتوب أو ناقص كثيرًا (${pc}%)`]);
+  R.push(ratio>=.8?[2,`النص مكتوب (${pc}% من الكلمات مطابقة، أخطاء الإملاء حتى 20% مقبولة والتشكيل لا يُحسب)`]:ratio>=.5?[1,`أخطاء أو نقص أكثر من 20% (${pc}% من الكلمات مطابقة)`,1]:[0,`النص غير مكتوب أو ناقص كثيرًا (${pc}%)`]);
   // 3 title
   const ti=paras.findIndex(p=>/حياتنا/.test(txt(p))&&txt(p).length<40);
   if(ti<0)R.push([0,'لم يُعثر على العنوان']);else{
@@ -314,7 +315,7 @@ async function gradePpt(f){
   let sa=false,items=0,proc=false;
   const want=['التخطيط','التصميم','اضافه المحتوي','العرض'].map(norm);
   for(const s of slides)for(const r of s.rl){
-    if(/diagramData$/.test(r.type)){sa=true;const t=norm(all(P(await get(r.abs)),'a:t').map(e=>e.textContent).join(' '));items=Math.max(items,want.filter(w=>t.includes(w)).length)}
+    if(/diagramData$/.test(r.type)){sa=true;const t=norm(all(P(await get(r.abs)),'a:t').map(e=>e.textContent).join(' '));const tw=t.split(' ');items=Math.max(items,want.filter(w=>t.includes(w)||w.split(' ').every(x=>tw.some(y=>near(x,y)))).length)}
     if(/diagramLayout$/.test(r.type)){const u=one(P(await get(r.abs)),'dgm:layoutDef')?.getAttribute('uniqueId')||'';if(/process|chevron|arrow|cycle/i.test(u))proc=true}
   }
   R.push(!sa?[0,'لا يوجد SmartArt']:items>=4&&proc?[2,'رسم عملية بالخطوات الأربع']:items>=4?[2,'الخطوات الأربع (النوع ليس عملية)',1]:[1,`خطوات ناقصة (${items} من 4)`]);
