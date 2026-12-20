@@ -92,7 +92,7 @@ select{font:700 16px Tajawal,sans-serif;min-height:44px;padding:4px 8px;border-r
         <li>راجع الدرجات، عدّل ما تشاء، ثم انسخ الكشف إلى Excel.</li>
       </ol>
       <button class="btn" id="pick" type="button">اختيار الملفات</button>
-      <input id="file" type="file" multiple accept=".zip,.docx,.pptx,.pdf" hidden>
+      <input id="file" type="file" multiple hidden>
       <p class="priv">الملفات تُقرأ داخل متصفحك فقط، ولا تُرفع إلى أي مكان.</p>
     </div>
   </div>
@@ -138,11 +138,14 @@ let rows=[];
 
 /* ---------- file intake ---------- */
 const exts=/\.(docx|pptx|pdf|zip)$/i;
+const skipped=[];
 async function collect(list){
   const out=[];
   for(const f of list){
-    if(/\.zip$/i.test(f.name)) await unzip(await f.arrayBuffer(),'',out);
-    else if(exts.test(f.name)) out.push({path:f.name,buf:await f.arrayBuffer()});
+    const nm=f.webkitRelativePath||f.name;
+    if(/\.zip$/i.test(nm)) await unzip(await f.arrayBuffer(),'',out);
+    else if(exts.test(nm)) out.push({path:nm,buf:await f.arrayBuffer()});
+    else skipped.push(nm);
   }
   return out;
 }
@@ -321,10 +324,13 @@ async function gradePpt(f){
 const zero=(qs,why)=>qs.map(()=>[0,why]);
 async function run(list){
   const st=$('status');
-  st.textContent='جاري قراءة الملفات…';
+  if(typeof JSZip==='undefined'){st.textContent='لم تُحمَّل أداة فتح الملفات. حدّث الصفحة (F5) وأعد المحاولة.';return}
+  st.textContent=`جاري قراءة ${list.length} ملف…`;
+  skipped.length=0;
   let files;
-  try{files=await collect(list)}catch(e){st.textContent='تعذّر فتح الملف المضغوط. تأكد أنه ZIP سليم.';return}
-  if(!files.length){st.textContent='لم أجد ملفات docx أو pptx في ما اخترته.';return}
+  try{files=await collect(list)}catch(e){st.textContent='تعذّر قراءة الملفات: '+(e&&e.message||e)+'. إن كانت في OneDrive فنزّلها إلى الجهاز أولًا.';return}
+  const old=skipped.filter(n=>/\.(doc|ppt)$/i.test(n));
+  if(!files.length){st.textContent=old.length?`الملفات بصيغة قديمة (doc أو ppt): افتحها واحفظها بصيغة docx وpptx. مثال: ${old[0]}`:`لم أجد ملفات docx أو pptx أو pdf. الملفات المختارة: ${skipped.slice(0,3).join('، ')||'لا شيء'}`;return}
   const groups={};
   for(const f of files){const k=keyOf(f.path);(groups[k]=groups[k]||[]).push(f)}
   const keys=Object.keys(groups).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'ar'));
@@ -338,7 +344,7 @@ async function run(list){
     out.push({name:nameOf(k),files:g.map(f=>baseOf(f.path)),w:w.map(([s,why,f])=>({s,why,f:!!f})),p:p.map(([s,why,f])=>({s,why,f:!!f})),open:false});
   }
   rows=rows.concat(out);
-  st.textContent=`تم تصحيح ${out.length} متدرب. افتح أي صف لترى سبب كل درجة وتعدّلها.`;
+  st.textContent=`تم تصحيح ${out.length} متدرب. افتح أي صف لترى سبب كل درجة وتعدّلها.`+(skipped.length?` تجاهلتُ ${skipped.length} ملف بصيغة غير مدعومة${old.length?' (منها doc أو ppt قديمة: احفظها docx وpptx)':''}.`:'');
   render();save();
 }
 
@@ -369,10 +375,10 @@ const drop=$('drop'),inp=$('file');
 $('pick').addEventListener('click',e=>{e.stopPropagation();inp.click()});
 drop.addEventListener('click',()=>inp.click());
 drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}});
-inp.addEventListener('change',()=>{if(inp.files.length)run([...inp.files]);inp.value=''});
+inp.addEventListener('change',()=>{const l=[...inp.files];inp.value='';if(l.length)run(l).catch(e=>{$('status').textContent='حدث خطأ أثناء التصحيح: '+(e&&e.message||e)})});
 for(const ev of['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')});
 for(const ev of['dragleave','drop'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')});
-drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length)run([...e.dataTransfer.files])});
+drop.addEventListener('drop',e=>{const l=[...e.dataTransfer.files];if(l.length)run(l).catch(er=>{$('status').textContent='حدث خطأ أثناء التصحيح: '+(er&&er.message||er)});else $('status').textContent='لم يصل أي ملف. إن سحبتها من OneDrive في المتصفح فنزّلها إلى الجهاز أولًا ثم اسحبها من المجلد.'});
 $('tb').addEventListener('click',e=>{const tr=e.target.closest('tr.row');if(!tr)return;const r=rows[+tr.dataset.i];r.open=!r.open;render()});
 $('tb').addEventListener('keydown',e=>{const tr=e.target.closest('tr.row');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tr.click()}});
 $('tb').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const q=rows[+s.dataset.r][s.dataset.p][+s.dataset.i];q.s=+s.value;q.f=false;q.why=q.why.replace(/^\(عدّلها المدرب\) /,'');q.why='(عدّلها المدرب) '+q.why;render();save()});
