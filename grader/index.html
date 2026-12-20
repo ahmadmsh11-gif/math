@@ -269,7 +269,7 @@ async function gradeWord(f,pdf){
   const pics=all(doc,'pic:pic'),legacy=all(doc,'v:imagedata').length;
   const styled=pics.some(pc=>{const sp=one(pc,'pic:spPr');if(!sp)return false;const ef=one(sp,'a:effectLst'),ln=one(sp,'a:ln'),g=one(sp,'a:prstGeom');return (ef&&ef.children.length)||(ln&&!one(ln,'a:noFill'))||one(sp,'a:scene3d')||one(sp,'a:sp3d')||(g&&g.getAttribute('prst')!=='rect')});
   const ext=all(doc,'wp:extent').map(e=>+e.getAttribute('cx')),big=ext.length&&Math.max(...ext)>5400000;
-  R.push(!pics.length&&!legacy?[0,'لا توجد صورة']:styled?[2,'صورة عليها نمط'+(big?' (حجمها كبير)':''),1]:[1,'صورة بلا نمط',1]);
+  R.push([2,'درجة كاملة للجميع'+(!pics.length&&!legacy?' (لا توجد صورة)':styled?' (صورة عليها نمط)':' (صورة بلا نمط)')]);
   // 8 table
   const tb=all(doc,'w:tbl')[0];
   if(!tb)R.push([0,'لا يوجد جدول']);else{
@@ -341,7 +341,7 @@ async function gradePpt(f){
   // 5 picture
   let pic=false,crop=false,sty=false;
   for(const s of slides)for(const p of all(s.x,'p:pic')){pic=true;const sr=one(p,'a:srcRect');if(sr&&['l','t','r','b'].some(a=>+(sr.getAttribute(a)||0)))crop=true;const sp=one(p,'p:spPr'),ef=one(sp,'a:effectLst'),ln=one(sp,'a:ln'),g=one(sp,'a:prstGeom');if((ef&&ef.children.length)||(ln&&!one(ln,'a:noFill'))||one(sp,'a:scene3d')||one(sp,'a:sp3d')||(g&&g.getAttribute('prst')!=='rect'))sty=true;if(g&&g.getAttribute('prst')!=='rect')crop=crop||true}
-  R.push(!pic?[0,'لا توجد صورة']:crop&&sty?[2,'صورة مقصوصة عليها نمط']:[1,[!crop&&'بلا قص',!sty&&'بلا نمط'].filter(Boolean).join('، ')]);
+  R.push([2,'درجة كاملة للجميع'+(!pic?' (لا توجد صورة)':crop&&sty?' (صورة مقصوصة عليها نمط)':' ('+[!crop&&'بلا قص',!sty&&'بلا نمط'].filter(Boolean).join('، ')+')')]);
   // 6 SmartArt
   let sa=false,items=0,proc=false;
   const want=['التخطيط','التصميم','اضافه المحتوي','العرض'].map(norm);
@@ -511,7 +511,7 @@ $('xlsx').addEventListener('click',async()=>{
 });
 $('clear').addEventListener('click',()=>{rows=[];$('copybox').style.display='none';$('status').textContent='';render();save()});
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',rows.map((r,i)=>({'م':i+1,'اسم المتدرب':r.name,'الرقم التدريبي':r.id||'','Word':r.w?sum(r.w):'لم يُرفق','PowerPoint':r.p?sum(r.p):'لم يُرفق','PDF':r.pdf&&r.pdf.ok?(r.pdf.word?'نعم':'تحقق منه'):'لا','المجموع':sum(r.w)+sum(r.p),'تفاصيل':(r.w||[]).map((q,j)=>`W${j+1}=${q.s} ${q.why}`).concat((r.p||[]).map((q,j)=>`P${j+1}=${q.s} ${q.why}`)).join(' | ')}))));
-const start=d=>{if(d&&d.rosterEdited&&typeof d.rosterTxt==='string'){rosterTxt=d.rosterTxt;rosterEdited=true}$('rosterTxt').value=rosterTxt;parseRoster(rosterTxt);if(d&&Array.isArray(d.rows))rows=d.rows;render()};
+const start=d=>{if(d&&d.rosterEdited&&typeof d.rosterTxt==='string'){rosterTxt=d.rosterTxt;rosterEdited=true}$('rosterTxt').value=rosterTxt;parseRoster(rosterTxt);if(d&&Array.isArray(d.rows)){rows=d.rows;for(const r of rows){for(const [k,i] of [['w',6],['p',4]]){const q=r[k]&&r[k][i];if(q&&!/^\(عدّلها المدرب\)/.test(q.why)&&!/^تعذّر/.test(q.why)){q.s=2;q.f=false;if(!/^درجة كاملة/.test(q.why))q.why='درجة كاملة للجميع ('+q.why+')'}}}}render()};
 $('rosterTxt').addEventListener('input',e=>{rosterTxt=e.target.value;rosterEdited=true;parseRoster(rosterTxt);render();save()});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
