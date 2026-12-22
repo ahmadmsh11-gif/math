@@ -36,6 +36,10 @@ main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 60px}
 #rosterTxt{width:100%;box-sizing:border-box;font:15px/1.8 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line,#c9dcdc);background:transparent;color:inherit}
 #missing{margin:10px 0 0;font-weight:700;color:var(--bad)}
 .idnote{display:block;font-size:13px;font-weight:700;color:var(--warn)}
+#secs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+#secs button{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:6px 18px;border-radius:22px;border:2px solid var(--deep);background:transparent;color:var(--deep);cursor:pointer}
+#secs button[aria-pressed=true]{background:var(--deep);color:#fff}
+#secs small{font-weight:400;opacity:.85;margin-inline-start:6px}
 #status{margin:18px 0 0;font-weight:700;color:var(--deep);min-height:1.6em}
 #sum{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
 #sum div{background:var(--card);border-radius:14px;padding:14px 18px;border:1px solid var(--line)}
@@ -107,6 +111,7 @@ select{font:700 16px Tajawal,sans-serif;min-height:44px;padding:4px 8px;border-r
       <p class="priv">الملفات تُقرأ داخل متصفحك فقط، ولا تُرفع إلى أي مكان.</p>
     </div>
   </div>
+  <div id="secs" role="group" aria-label="الشعبة"></div>
   <p id="status" aria-live="polite"></p>
   <details id="rost"><summary>قائمة المتدربين (<span id="rN">0</span>): تُستخدم لمطابقة الملف بالاسم إذا كان الرقم التدريبي فيه خطأ</summary>
     <p class="hint">كل سطر: الرقم التدريبي ثم الاسم. أضف «(منسحب)» بعد اسم من انسحب. تُحفظ التعديلات تلقائيًا.</p>
@@ -154,6 +159,9 @@ const txt=el=>all(el,'w:t').map(t=>t.textContent).join('');
 const atxt=el=>all(el,'a:t').map(t=>t.textContent).join('');
 let rows=[];
 const ROSTER0=``;
+const ROSTER1=``;
+const SECS=[{id:'a',name:'الشعبة الأولى',r0:ROSTER0},{id:'b',name:'الشعبة الثانية',r0:ROSTER1}];
+let sec='a',store={};
 let rosterEdited=false,rosterTxt=ROSTER0,roster=[];
 
 /* ---------- file intake ---------- */
@@ -453,7 +461,14 @@ function render(){
   $('sFull').textContent=tots.filter(t=>t>=36).length;
   $('sRev').textContent=rows.reduce((t,r)=>t+(r.w||[]).concat(r.p||[]).filter(q=>q.f).length,0);
 }
-function save(){try{window.claude?.hot?.snapshot?.(()=>({rows,rosterTxt,rosterEdited}))}catch(e){}}
+function keep(){store[sec]={rows,rosterTxt,rosterEdited}}
+function save(){keep();drawSecs();try{window.claude?.hot?.snapshot?.(()=>({sec,store}))}catch(e){}}
+const fix=rs=>{for(const r of rs){for(const [k,i] of [['w',6],['p',4]]){const q=r[k]&&r[k][i];if(q&&!/^\(عدّلها المدرب\)/.test(q.why)&&!/^تعذّر/.test(q.why)){q.s=2;q.f=false;if(!/^درجة كاملة/.test(q.why))q.why='درجة كاملة للجميع ('+q.why+')'}}}return rs};
+function load(id){sec=id;const S=SECS.find(x=>x.id===id),d=store[id]||{};
+  rosterEdited=!!d.rosterEdited;rosterTxt=rosterEdited&&typeof d.rosterTxt==='string'?d.rosterTxt:S.r0;
+  rows=fix(Array.isArray(d.rows)?d.rows:[]);$('rosterTxt').value=rosterTxt;parseRoster(rosterTxt);$('copybox').style.display='none';drawSecs();render()}
+function drawSecs(){$('secs').innerHTML=SECS.map(x=>{const n=(x.id===sec?rows:(store[x.id]?.rows||[])).length;return `<button type="button" data-s="${x.id}" aria-pressed="${x.id===sec}">${x.name}<small>${n?n+' متدرب مصحح':'لم يُصحح بعد'}</small></button>`}).join('')}
+$('secs').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||b.dataset.s===sec)return;keep();load(b.dataset.s);$('status').textContent=`أنت الآن في ${SECS.find(x=>x.id===sec).name}. النتائج والقائمة هنا منفصلة عن الشعبة الأخرى.`;save()});
 
 /* ---------- events ---------- */
 const drop=$('drop'),inp=$('file');
@@ -506,12 +521,12 @@ let dl=null;
 $('xlsx').addEventListener('click',async()=>{
   if(!dl)return;
   const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  try{const b=await buildXlsx();await dl.save({filename:`درجات-الاختبار-العملي-${day}.xlsx`,data:b});$('status').textContent='تم تنزيل ملف Excel.'}
+  try{const b=await buildXlsx();await dl.save({filename:`درجات-الاختبار-العملي-${SECS.find(x=>x.id===sec).name}-${day}.xlsx`,data:b});$('status').textContent='تم تنزيل ملف Excel.'}
   catch(e){const c=e&&e.code;$('status').textContent=c==='declined'?'أُلغي التنزيل.':c==='rate_limited'?'انتظر لحظة ثم اضغط مرة ثانية.':c==='host_unavailable'?'هذا التطبيق لا يحفظ الملفات؛ افتح الصفحة من المتصفح أو الكمبيوتر، أو استخدم زر «نسخ الكشف».':'تعذّر التنزيل هنا، استخدم زر «نسخ الكشف» والصقه في Excel.'}
 });
 $('clear').addEventListener('click',()=>{rows=[];$('copybox').style.display='none';$('status').textContent='';render();save()});
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',rows.map((r,i)=>({'م':i+1,'اسم المتدرب':r.name,'الرقم التدريبي':r.id||'','Word':r.w?sum(r.w):'لم يُرفق','PowerPoint':r.p?sum(r.p):'لم يُرفق','PDF':r.pdf&&r.pdf.ok?(r.pdf.word?'نعم':'تحقق منه'):'لا','المجموع':sum(r.w)+sum(r.p),'تفاصيل':(r.w||[]).map((q,j)=>`W${j+1}=${q.s} ${q.why}`).concat((r.p||[]).map((q,j)=>`P${j+1}=${q.s} ${q.why}`)).join(' | ')}))));
-const start=d=>{if(d&&d.rosterEdited&&typeof d.rosterTxt==='string'){rosterTxt=d.rosterTxt;rosterEdited=true}$('rosterTxt').value=rosterTxt;parseRoster(rosterTxt);if(d&&Array.isArray(d.rows)){rows=d.rows;for(const r of rows){for(const [k,i] of [['w',6],['p',4]]){const q=r[k]&&r[k][i];if(q&&!/^\(عدّلها المدرب\)/.test(q.why)&&!/^تعذّر/.test(q.why)){q.s=2;q.f=false;if(!/^درجة كاملة/.test(q.why))q.why='درجة كاملة للجميع ('+q.why+')'}}}}render()};
+const start=d=>{d=d||{};if(d.store&&typeof d.store==='object')store=d.store;else if(Array.isArray(d.rows)||d.rosterEdited)store={a:{rows:d.rows||[],rosterTxt:d.rosterTxt,rosterEdited:!!d.rosterEdited}};for(const k in store)if(store[k]&&Array.isArray(store[k].rows))fix(store[k].rows);load(SECS.some(x=>x.id===d.sec)?d.sec:'a')};
 $('rosterTxt').addEventListener('input',e=>{rosterTxt=e.target.value;rosterEdited=true;parseRoster(rosterTxt);render();save()});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
