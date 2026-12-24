@@ -131,6 +131,8 @@ select{font:700 16px Tajawal,sans-serif;min-height:44px;padding:4px 8px;border-r
   <div id="bar">
     <h2>كشف الدرجات</h2>
     <div class="acts">
+      <button class="btn alt" id="impBtn" type="button">استيراد نتائج من ملف Excel</button>
+      <input id="impFile" type="file" accept=".xlsx,.xls" hidden>
       <button class="btn" id="tplBtn" type="button" hidden>تعبئة قالب إدخال الدرجات</button>
       <input id="tplFile" type="file" accept=".xls,.xlsx" hidden>
       <button class="btn alt" id="xlsx" type="button" hidden>تنزيل ملف Excel</button>
@@ -166,6 +168,7 @@ let rows=[];
 const ROSTER0=``;
 const ROSTER1=``;
 const SECS=[{id:'a',name:'الشعبة الأولى',r0:ROSTER0},{id:'b',name:'الشعبة الثانية',r0:ROSTER1}];
+const PRE={b:[]};
 let sec='a',store={};
 let rosterEdited=false,rosterTxt=ROSTER0,roster=[];
 
@@ -447,7 +450,7 @@ function qHtml(r,part,qs,ri){
 }
 function render(){
   const tb=$('tb'),has=rows.length;
-  $('tbl').style.display=has?'':'none';$('bar').style.display=has?'flex':'none';$('sum').style.display=has?'grid':'none';
+  $('tbl').style.display=has?'':'none';$('bar').style.display='flex';for(const i of['copy','clear','xlsx','tplBtn'])$(i).style.display=has?'':'none';$('sum').style.display=has?'grid':'none';
   tb.innerHTML=rows.map((r,i)=>{
     const W=sum(r.w),Pp=sum(r.p),fl=(r.w||[]).concat(r.p||[]).filter(q=>q.f).length;
     const cell=(part,v)=>r[part]?`${v}<small>/20</small>`:'<span class="dash">لم يُرفق</span>';
@@ -523,6 +526,26 @@ async function buildXlsx(){
 }
 let dl=null;
 (async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}if(dl){$('xlsx').hidden=false;$('tplBtn').hidden=false}})();
+/* ---------- import results ---------- */
+function fromSaved(list,src){let n=0;for(const x of list){
+  const mk=(a,qs)=>a&&a.some(v=>v!==''&&v!=null)?qs.map((_,i)=>({s:Math.max(0,Math.min(2,+a[i]||0)),why:'من '+src,f:false})):null;
+  const ids=x.id?[String(x.id)]:[];const rs=resolve(ids,x.n||'');
+  const id=rs?rs.r.id:String(x.id||'');
+  let r=rows.find(y=>(id&&y.id===id)||(!id&&y.name===x.n));
+  if(!r){r={key:id||x.n,name:x.n,files:[],w:null,p:null,wbd:null,open:false};rows.push(r)}
+  if(rs){r.rid=rs.r.id;r.name=rs.r.name}r.id=id;
+  const w=mk(x.w,QW),pp=mk(x.p,QP);if(w)r.w=w;if(pp)r.p=pp;n++}
+  rows.sort((a,b)=>a.name.localeCompare(b.name,'ar'));return n}
+$('impBtn').addEventListener('click',()=>$('impFile').click());
+$('impFile').addEventListener('change',async()=>{
+  const f=$('impFile').files[0];$('impFile').value='';if(!f)return;const st=$('status');
+  try{await loadSJ()}catch(e){st.textContent='تعذّر تحميل أداة قراءة الإكسل. حدّث الصفحة وحاول مرة أخرى.';return}
+  let a;try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})}catch(e){st.textContent='تعذّر فتح الملف.';return}
+  const h=(a[0]||[]).map(v=>String(v).trim()),ci=t=>h.findIndex(v=>v===t);
+  const nC=ci('اسم المتدرب'),iC=ci('الرقم التدريبي'),wC=QW.map((_,i)=>ci('W'+(i+1))),pC=QP.map((_,i)=>ci('P'+(i+1)));
+  if(nC<0||wC.includes(-1)||pC.includes(-1)){st.textContent='هذا ليس ملف Excel الذي نزّلته من الموقع (يلزم أعمدة W1–W10 وP1–P10).';return}
+  const list=a.slice(1).filter(r=>String(r[nC]).trim()).map(r=>({n:String(r[nC]).trim(),id:iC>=0?String(r[iC]).trim():'',w:wC.map(c=>r[c]),p:pC.map(c=>r[c])}));
+  const n=fromSaved(list,'ملف Excel المستورد');st.textContent=`استُورد ${n} متدرب إلى ${SECS.find(x=>x.id===sec).name}. تقدر تعدّل أي درجة أو ترفع ملفات جديدة.`;render();save()});
 /* ---------- fill grade-entry template ---------- */
 const loadSJ=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)});
 $('tplBtn').addEventListener('click',()=>$('tplFile').click());
@@ -573,7 +596,8 @@ $('xlsx').addEventListener('click',async()=>{
 });
 $('clear').addEventListener('click',()=>{rows=[];$('copybox').style.display='none';$('status').textContent='';render();save()});
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',rows.map((r,i)=>({'م':i+1,'اسم المتدرب':r.name,'الرقم التدريبي':r.id||'','Word':r.w?sum(r.w):'لم يُرفق','PowerPoint':r.p?sum(r.p):'لم يُرفق','PDF':r.pdf&&r.pdf.ok?(r.pdf.word?'نعم':'تحقق منه'):'لا','المجموع':sum(r.w)+sum(r.p),'تفاصيل':(r.w||[]).map((q,j)=>`W${j+1}=${q.s} ${q.why}`).concat((r.p||[]).map((q,j)=>`P${j+1}=${q.s} ${q.why}`)).join(' | ')}))));
-const start=d=>{d=d||{};if(d.store&&typeof d.store==='object')store=d.store;else if(Array.isArray(d.rows)||d.rosterEdited)store={a:{rows:d.rows||[],rosterTxt:d.rosterTxt,rosterEdited:!!d.rosterEdited}};for(const k in store)if(store[k]&&Array.isArray(store[k].rows))fix(store[k].rows);load(SECS.some(x=>x.id===d.sec)?d.sec:'a')};
+const start=d=>{d=d||{};if(d.store&&typeof d.store==='object')store=d.store;else if(Array.isArray(d.rows)||d.rosterEdited)store={a:{rows:d.rows||[],rosterTxt:d.rosterTxt,rosterEdited:!!d.rosterEdited}};for(const k in store)if(store[k]&&Array.isArray(store[k].rows))fix(store[k].rows);for(const k in PRE)if(PRE[k].length&&!(store[k]&&store[k].rows&&store[k].rows.length)){const cur=sec;load(k);fromSaved(PRE[k],'تصحيح يوم 22 ديسمبر (ملف Excel)');keep()}
+  load(SECS.some(x=>x.id===d.sec)?d.sec:'a')};
 $('rosterTxt').addEventListener('input',e=>{rosterTxt=e.target.value;rosterEdited=true;parseRoster(rosterTxt);render();save()});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
