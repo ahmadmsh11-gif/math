@@ -4,47 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مراجعة نظم تشغيل 1</title>
-<meta name="claude:search" content="صفحة مراجعة تفاعلية بالعربية لمقرر نظم تشغيل 1: شرح الشبكات وDHCP وDNS وActive Directory، ومحاكاة للشبكة ولخطوات DHCP. يتدرب فيها المتدرب على الأسئلة والبطاقات ولعبة التصنيف، ثم يحل اختبارات تجريبية من 20 درجة بمؤقت وتصحيح فوري. تصميم أزرق وبرتقالي. Operating Systems 1 final exam review, quiz, mock exam, flashcards.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<meta name="claude:search" content="صفحة مراجعة تفاعلية بالعربية لمقرر نظم تشغيل 1: شرح الشبكات وDHCP وDNS وActive Directory، ومحاكاة للشبكة ولخطوات DHCP. يتدرب فيها المتدرب على الأسئلة والبطاقات ولعبة التصنيف، ثم يحل اختبارات تجريبية من 20 درجة بمؤقت وتصحيح فوري. تصميم بترولي هادئ بلمسة ذهبية. Operating Systems 1 final exam review, quiz, mock exam, flashcards.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1026);--ink:light-dark(#10142b,#eef0fb);--soft:light-dark(#4a5072,#aeb5d8);--line:light-dark(#cfd4ea,#2f3866);--blue:#1238d6;--link:light-dark(#1238d6,#9db1ff);--tint:light-dark(#e8ecff,#18214a);--or:#ff7a1a;--ok:light-dark(#0b6b57,#6fe0c4);--okb:light-dark(#d9f3ec,#0d3b35);--no:light-dark(#b3142f,#ff9aa9);--nob:light-dark(#fde3e7,#4a1522)}
+@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(fonts/Cairo-SemiBold.woff2) format("woff2")}
+@font-face{font-family:Cairo;font-weight:700;font-display:swap;src:url(fonts/Cairo-Bold.woff2) format("woff2")}
+@font-face{font-family:Almarai;font-weight:400;font-display:swap;src:url(fonts/Almarai-Regular.woff2) format("woff2")}
+@font-face{font-family:Almarai;font-weight:700;font-display:swap;src:url(fonts/Almarai-Bold.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a1d);--ink:light-dark(#14262a,#eaf3f2);--soft:light-dark(#4b6064,#a9c0c1);--line:light-dark(#d5e0df,#2b4448);--blue:#0d4f57;--link:light-dark(#0d4f57,#8fd0cf);--tint:light-dark(#edf5f4,#142b2f);--or:#e3b04b;--ok:light-dark(#0b6b57,#6fe0c4);--okb:light-dark(#d9f3ec,#0d3b35);--no:light-dark(#b3142f,#ff9aa9);--nob:light-dark(#fde3e7,#4a1522)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.35;margin:0 0 12px;text-wrap:balance}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.45}h2{font-size:clamp(25px,3.4vw,36px)}h3{font-size:19px;font-weight:500;margin-top:22px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 Almarai,Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cairo,Almarai,Tahoma,sans-serif;line-height:1.35;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.45}h2{font-size:clamp(25px,3.4vw,36px)}h3{font-size:19px;font-weight:700;margin-top:22px}
 p{margin:0 0 14px;max-width:68ch}ul,ol{margin:0 0 14px;padding-inline-start:22px;max-width:68ch}li{margin-bottom:6px}
 .band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
 button,select,input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:8px}
-button{cursor:pointer;border:1.5px solid var(--link);background:transparent;color:var(--link);padding:6px 18px;font-weight:500}
+button{cursor:pointer;border:1.5px solid var(--link);background:transparent;color:var(--link);padding:6px 18px;font-weight:700}
 button:hover{background:var(--tint)}button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-button.go{background:var(--or);border-color:var(--or);color:#1c0d00;font-weight:700}button.go:hover{background:#ff9444}
+button.go{background:var(--or);border-color:var(--or);color:#2a1d00;font-weight:700}button.go:hover{background:#edc169}
 button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 select,input[type=text]{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;max-width:100%}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .small{font-size:15px;color:var(--soft)}
 /* nav */
 #top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:8px max(5vw,16px)}
 #top .in{display:flex;gap:6px}
-#top a{color:#fff;text-decoration:none;padding:8px 14px;min-height:44px;border-radius:8px;font-weight:500}
-#top a[aria-current]{background:#fff;color:#1238d6}
+#top a{color:#fff;text-decoration:none;padding:8px 14px;min-height:44px;border-radius:8px;font-weight:700}
+#top a[aria-current]{background:#fff;color:#0d4f57}
 /* hero */
 .hero{background:var(--blue);color:#fff}
 .hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}
-.hero p{font-size:18px}.hero button{color:#fff;border-color:#fff}.hero button:hover{background:#2f52e6}
-.hero button[aria-pressed=true]{background:#fff;color:#1238d6}
-.hero button.go{color:#1c0d00;border-color:var(--or)}.hero button.go:hover{background:#ff9444}
-#net{width:100%;display:block;background:#0c279c;border-radius:14px}
-#net text{font:500 18px "IBM Plex Sans Arabic",Tahoma,sans-serif;fill:#fff;text-anchor:middle}
-#net .d{cursor:pointer}#net .d:focus-visible{outline:3px solid var(--or)}
+.hero p{font-size:18px}.hero button{color:#fff;border-color:#fff}.hero button:hover{background:#176771}
+.hero button[aria-pressed=true]{background:#fff;color:#0d4f57}
+.hero button.go{color:#2a1d00;border-color:var(--or)}.hero button.go:hover{background:#edc169}
+#net{width:100%;display:block;background:#083a41;border-radius:14px}
+#net text{font:700 17px Almarai,Tahoma,sans-serif;fill:#fff;text-anchor:middle}
+#net .d{cursor:pointer}#net .d:focus-visible{outline:3px solid var(--link)}
 #say{min-height:5.4em;margin:12px 0 0}
 /* review */
 .jump{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .jump a{flex:none;color:var(--link);border:1.5px solid var(--line);border-radius:8px;padding:8px 14px;text-decoration:none}
-.topic{border-top:2px solid var(--ink);padding-top:20px;margin-top:44px}
+.topic{margin-top:clamp(44px,6vw,76px)}.topic h2{color:var(--link)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px clamp(20px,4vw,56px)}
 table{border-collapse:collapse;width:100%;margin:8px 0 18px}th,td{text-align:start;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 thead th{background:var(--blue);color:#fff}
@@ -57,9 +60,9 @@ thead th{background:var(--blue);color:#fff}
 .msg.out::after{left:0;border-right-color:var(--line);border-left:0}.msg.back::after{right:0;border-left-color:var(--line);border-right:0}
 .msg.back{text-align:end}
 .msg.on{color:var(--ink);border-color:var(--link)}.msg.on.out::after{border-right-color:var(--link)}.msg.on.back::after{border-left-color:var(--link)}
-.msg.now{border-color:var(--or)}.msg.now.out::after{border-right-color:var(--or)}.msg.now.back::after{border-left-color:var(--or)}
-.scr{background:#0b1026;color:#fff;border-radius:12px;padding:16px;border:6px solid #39406a}
-.scr dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px;direction:ltr;text-align:left}.scr dd{margin:0;text-align:right;color:#ffb27a;font-weight:700}
+.msg.now{border-color:#c48a1c}.msg.now.out::after{border-right-color:#c48a1c}.msg.now.back::after{border-left-color:#c48a1c}
+.scr{background:#0c1a1d;color:#fff;border-radius:12px;padding:16px;border:6px solid #3f5458}
+.scr dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px;direction:ltr;text-align:left}.scr dd{margin:0;text-align:right;color:#f0cd85;font-weight:700}
 /* training */
 .card{border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
 .opts{display:grid;gap:10px;margin:14px 0}.opts button{text-align:start;color:var(--ink);border-color:var(--line)}
@@ -67,7 +70,7 @@ thead th{background:var(--blue);color:#fff}
 .good{background:var(--okb)!important;border-color:var(--ok)!important}.bad{background:var(--nob)!important;border-color:var(--no)!important}
 .why{padding:12px 16px;border-radius:10px;margin:12px 0}.q{font-size:19px;font-weight:700;margin-bottom:6px}
 #flip{width:100%;min-height:220px;background:var(--blue);border:0;color:#fff;font-size:20px;border-radius:14px;padding:24px;margin-bottom:12px}
-#flip.back{background:var(--or);color:#1c0d00}
+#flip.back{background:var(--or);color:#2a1d00}
 .sort>div{display:flex;justify-content:space-between;align-items:center;gap:10px 18px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.sort span{flex:1 1 260px}
 /* exam */
 .forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0}
@@ -75,12 +78,21 @@ thead th{background:var(--blue);color:#fff}
 #clock{position:sticky;top:64px;z-index:4;background:var(--bg);border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-weight:700;font-variant-numeric:tabular-nums}
 fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:16px 0}legend{font-weight:700;padding:0;float:right;width:100%;margin-bottom:6px}legend+*{clear:both}
 fieldset label{display:flex;gap:10px;align-items:center;min-height:44px;padding:4px 10px;border-radius:8px;cursor:pointer}
-fieldset label:hover{background:var(--tint)}input[type=radio]{width:20px;height:20px;accent-color:#ff7a1a;flex:none;margin:0}
+fieldset label:hover{background:var(--tint)}input[type=radio]{width:20px;height:20px;accent-color:var(--link);flex:none;margin:0}
 .score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:center;background:var(--blue);color:#fff;border-radius:14px;padding:clamp(18px,3vw,36px);margin-bottom:20px}
-.score>div:first-child{font:700 clamp(56px,10vw,104px)/1.1 Alexandria,sans-serif}.score small{font-size:20px;font-weight:500;display:block}
-.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}.bar i{height:12px;background:#0c279c;border-radius:6px;overflow:hidden}.bar i b{display:block;height:100%;background:var(--or)}
+.score>div:first-child{font:700 clamp(56px,10vw,104px)/1.1 Cairo,sans-serif}.score small{font-size:20px;font-weight:700;display:block}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}.bar i{height:12px;background:#083a41;border-radius:6px;overflow:hidden}.bar i b{display:block;height:100%;background:var(--or)}
 @media(max-width:760px){.hero .in,.two,.dora{grid-template-columns:minmax(0,1fr)}#top a{padding:8px 10px}}
 @media(max-width:600px){.score{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:7.5em minmax(0,1fr) 2.6em}td,th{padding:9px 7px;font-size:15px}}
+/* الهيئة */
+.hero :focus-visible,#top :focus-visible{outline-color:var(--or)}
+.ic{width:44px;height:44px;flex:none;display:block}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.cards>div{background:var(--tint);border-radius:14px;padding:22px 24px;color:var(--ink)}
+.cards h3{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-weight:700;font-size:21px;color:var(--link)}.cards ul{margin:0}
+.tw{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:8px 0 22px}.tw table{margin:0}.tw tr:last-child>*{border-bottom:0}
+tbody th{color:var(--link);white-space:nowrap}tbody tr:nth-child(even){background:var(--tint)}
+.dora,.card,#flip,.score{border-radius:16px}.forms button{border-color:var(--line);background:var(--tint);border-radius:14px}.forms button:hover{border-color:var(--link)}
+@media(max-width:760px){.cards{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){tbody th{white-space:normal}}
 </style>
 </head>
 <body>
@@ -98,27 +110,27 @@ fieldset label:hover{background:var(--tint)}input[type=radio]{width:20px;height:
 
 <div class="band"><div class="in">
 <nav class="jump" aria-label="المواضيع"><a href="#basics">المفاهيم</a><a href="#compare">مقارنة الشبكتين</a><a href="#dhcp">DHCP</a></nav>
-<section class="topic" id="basics"><h2>المفاهيم الأساسية</h2><div class="two">
-<div><h3>أساسيات</h3><ul><li><b>الحاسب الآلي:</b> جهاز إلكتروني يستقبل البيانات ويعالجها ويخزنها ويخرجها.</li><li><b>شبكة الحاسوب:</b> جهازان أو أكثر متصلة بأسلاك أو كابلات لمشاركة الموارد.</li><li><b>IP Address:</b> رقم يميز كل جهاز في الشبكة.</li></ul></div>
-<div><h3>السيرفر</h3><ul><li>جهاز كمبيوتر ذو إمكانيات عالية جدًا.</li><li>وظيفته للمواقع: توفير المكان (الاستضافة).</li><li>يعمل باستمرار ليوفر البيانات للزوار.</li></ul></div>
-<div><h3>DNS</h3><ul><li>نظام يخزن معلومات أسماء النطاقات في قاعدة بيانات موزعة.</li><li>يحول الاسم إلى عنوان IP، فيسهّل على المستخدم.</li></ul></div>
-<div><h3>Active Directory</h3><ul><li>أساس شبكات الدومين في مايكروسوفت، وقاعدة بيانات لموارد الشبكة والمستخدمين.</li><li><b>DC:</b> الخادم الذي يحمله ويتحقق من الدخول.</li><li><b>Replication:</b> نسخ البيانات بين وحدات التحكم، ويفيد عند تعطل إحداها.</li></ul></div></div>
+<section class="topic" id="basics"><h2>المفاهيم الأساسية</h2><div class="cards">
+<div><h3><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="36" height="24" rx="3"/><path d="M18 40h12M24 32v8"/><path d="M13 25l6-7 5 5 4-4 7 6" stroke="#e3b04b"/></svg>أساسيات</h3><ul><li><b>الحاسب الآلي:</b> جهاز إلكتروني يستقبل البيانات ويعالجها ويخزنها ويخرجها.</li><li><b>شبكة الحاسوب:</b> جهازان أو أكثر متصلة بأسلاك أو كابلات لمشاركة الموارد.</li><li><b>IP Address:</b> رقم يميز كل جهاز في الشبكة.</li></ul></div>
+<div><h3><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="10" rx="2.5"/><rect x="9" y="19" width="30" height="10" rx="2.5"/><rect x="9" y="32" width="30" height="10" rx="2.5"/><path d="M15 11h9M15 24h9M15 37h9"/><path d="M33 11h.1M33 24h.1M33 37h.1" stroke="#e3b04b" stroke-width="4"/></svg>السيرفر</h3><ul><li>جهاز كمبيوتر ذو إمكانيات عالية جدًا.</li><li>وظيفته للمواقع: توفير المكان (الاستضافة).</li><li>يعمل باستمرار ليوفر البيانات للزوار.</li></ul></div>
+<div><h3><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c6 5 8 11 8 17s-2 12-8 17c-6-5-8-11-8-17s2-12 8-17z"/><circle cx="24" cy="24" r="2.5" fill="#e3b04b" stroke="#e3b04b"/></svg>DNS</h3><ul><li>نظام يخزن معلومات أسماء النطاقات في قاعدة بيانات موزعة.</li><li>يحول الاسم إلى عنوان IP، فيسهّل على المستخدم.</li></ul></div>
+<div><h3><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="17" y="5" width="14" height="11" rx="2.5" stroke="#e3b04b"/><path d="M24 16v8M10 32v-8h28v8M24 24v8"/><rect x="4" y="32" width="12" height="10" rx="2.5"/><rect x="18" y="32" width="12" height="10" rx="2.5"/><rect x="32" y="32" width="12" height="10" rx="2.5"/></svg>Active Directory</h3><ul><li>أساس شبكات الدومين في مايكروسوفت، وقاعدة بيانات لموارد الشبكة والمستخدمين.</li><li><b>DC:</b> الخادم الذي يحمله ويتحقق من الدخول.</li><li><b>Replication:</b> نسخ البيانات بين وحدات التحكم، ويفيد عند تعطل إحداها.</li></ul></div></div>
 </section>
-<section class="topic" id="compare"><h2>مقارنة بين الشبكتين</h2><table><thead><tr><th>الوجه</th><th>النظير للنظير Peer-to-Peer</th><th>الخادم والعميل Client-Server</th></tr></thead><tbody>
+<section class="topic" id="compare"><h2>مقارنة بين الشبكتين</h2><div class="tw"><table><thead><tr><th>الوجه</th><th>النظير للنظير Peer-to-Peer</th><th>الخادم والعميل Client-Server</th></tr></thead><tbody>
 <tr><th>المفهوم</th><td>أجهزة متساوية متصلة مباشرة، عادة في نفس المبنى</td><td>جهاز مركزي يخدم بقية الأجهزة</td></tr>
 <tr><th>طريقة العمل</th><td>كل جهاز عميل وخادم معًا</td><td>العميل يطلب، والخادم يعالج ويرد</td></tr>
 <tr><th>المميزات</th><td>بسيطة واقتصادية، سهلة التركيب، نقل الملفات سهل وميسر</td><td>إدارة مركزية سهلة وفعالة، أمان أعلى، نسخ احتياطي أسهل، قابلة للتوسع</td></tr>
 <tr><th>العيوب</th><td>بلا تحكم مركزي، أمان أضعف، لا تناسب الأعداد الكبيرة</td><td>مكلفة وأكثر تعقيدًا، وإذا ضعف الخادم انخفضت الإنتاجية</td></tr>
-<tr><th>الأنسب لـ</th><td>المنازل والمكاتب الصغيرة</td><td>الشركات والكليات</td></tr></tbody></table>
+<tr><th>الأنسب لـ</th><td>المنازل والمكاتب الصغيرة</td><td>الشركات والكليات</td></tr></tbody></table></div>
 </section>
-<section class="topic" id="dhcp"><h2>بروتوكول DHCP</h2><table><tbody>
+<section class="topic" id="dhcp"><h2>بروتوكول DHCP</h2><div class="tw"><table><tbody>
 <tr><th>التعريف</th><td>بروتوكول إعدادات المضيف الديناميكي، مسؤول عن الخدمة التي تعين إعدادات الجهاز الضيف</td></tr>
 <tr><th>الوظيفة</th><td>تعيين عنوان IP آليًا مع بقية إعدادات الشبكة</td></tr>
 <tr><th>الخصائص</th><td>توزيع من نطاق محدد (Scope)، والعنوان مؤجر لمدة محددة (Lease)</td></tr>
 <tr><th>المزايا</th><td>يوفر الوقت، ويقلل الأخطاء وتعارض العناوين، وإدارته مركزية</td></tr>
 <tr><th>العيوب</th><td>إذا تعطل خادمه لا تحصل الأجهزة الجديدة على عنوان، وقد يتغير عنوان الجهاز</td></tr>
 <tr><th>الاستخدامات</th><td>الشركات والكليات، وراوتر المنزل، وشبكات Wi-Fi العامة</td></tr>
-<tr><th>الخلاصة</th><td>يوزع إعدادات الشبكة آليًا ولمدة محددة، لكنه يحتاج خادمًا متوفرًا</td></tr></tbody></table>
+<tr><th>الخلاصة</th><td>يوزع إعدادات الشبكة آليًا ولمدة محددة، لكنه يحتاج خادمًا متوفرًا</td></tr></tbody></table></div>
 <h3>طريقة العمل: أربع رسائل، احفظها بكلمة DORA</h3>
 <div class="dora"><div><div class="lanes"><span>جهاز العميل</span><span>خادم DHCP</span></div><div id="msgs"></div></div>
 <div><div class="scr"><dl id="cfg"></dl></div><p id="dsay" aria-live="polite" style="margin-top:14px;min-height:5.3em"></p>
@@ -211,10 +223,10 @@ const W=[
 let mode='cs',off={},run=0;
 const P={cs:[[240,82,'الخادم'],[70,290,'عميل 1'],[183,290,'عميل 2'],[297,290,'عميل 3'],[410,290,'عميل 4']],pp:[[110,90,'جهاز 1'],[370,90,'جهاز 2'],[370,285,'جهاز 3'],[110,285,'جهاز 4']]};
 const L={cs:[[0,1],[0,2],[0,3],[0,4]],pp:[[0,1],[1,2],[2,3],[3,0],[0,2],[1,3]]};
-const pc=(o)=>`<rect x="-38" y="-32" width="76" height="50" rx="5" fill="${o?'#39406a':'#fff'}"/><rect x="-31" y="-25" width="62" height="36" rx="2" fill="${o?'#10142b':'#9db1ff'}"/><path d="M-31 11L31-25V11Z" fill="${o?'#10142b':'#6f8bff'}"/><path d="M-8 18H8L12 28H-12Z" fill="${o?'#39406a':'#cfd6f5'}"/><rect x="-22" y="27" width="44" height="5" rx="2" fill="${o?'#39406a':'#fff'}"/>`;
-const sv=o=>`<rect x="-36" y="-62" width="72" height="98" rx="6" fill="${o?'#39406a':'#fff'}"/>${[-52,-24,4].map(y=>`<rect x="-28" y="${y}" width="56" height="22" rx="3" fill="${o?'#10142b':'#cfd6f5'}"/><circle cx="19" cy="${y+11}" r="4" fill="${o?'#39406a':'#ff7a1a'}"/><path d="M-21 ${y+8}h24m-24 6h24" stroke="${o?'#39406a':'#1238d6'}" stroke-width="2"/>`).join('')}`;
+const pc=(o)=>`<rect x="-38" y="-32" width="76" height="50" rx="5" fill="${o?'#3f5458':'#fff'}"/><rect x="-31" y="-25" width="62" height="36" rx="2" fill="${o?'#14262a':'#8fd0cf'}"/><path d="M-31 11L31-25V11Z" fill="${o?'#14262a':'#5fb0b0'}"/><path d="M-8 18H8L12 28H-12Z" fill="${o?'#3f5458':'#d3e6e4'}"/><rect x="-22" y="27" width="44" height="5" rx="2" fill="${o?'#3f5458':'#fff'}"/>`;
+const sv=o=>`<rect x="-36" y="-62" width="72" height="98" rx="6" fill="${o?'#3f5458':'#fff'}"/>${[-52,-24,4].map(y=>`<rect x="-28" y="${y}" width="56" height="22" rx="3" fill="${o?'#14262a':'#d3e6e4'}"/><circle cx="19" cy="${y+11}" r="4" fill="${o?'#3f5458':'#e3b04b'}"/><path d="M-21 ${y+8}h24m-24 6h24" stroke="${o?'#3f5458':'#0d4f57'}" stroke-width="2"/>`).join('')}`;
 function say(t){$('say').textContent=t}
-function net(){const p=P[mode];$('net').innerHTML=L[mode].map(([a,b])=>{const x=off[a]||off[b];return `<path d="M${p[a][0]} ${p[a][1]}L${p[b][0]} ${p[b][1]}" stroke="${x?'#39406a':'#9db1ff'}" stroke-width="4" ${x?'stroke-dasharray="5 9"':''}/>`}).join('')+p.map((d,i)=>{const s=mode=='cs'&&!i;return `<g class="d" tabindex="0" role="button" aria-pressed="${!off[i]}" aria-label="${d[2]}، ${off[i]?'مطفأ':'يعمل'}" data-i="${i}" transform="translate(${d[0]} ${d[1]})"><rect x="-52" y="-66" width="104" height="132" fill="transparent"/>${s?sv(off[i]):pc(off[i])}<text ${s?'x="82" y="-6"':'y="58"'}>${d[2]}</text>${off[i]?`<text ${s?'x="82" y="18"':'y="80"'} style="fill:#ffb27a">مطفأ</text>`:''}</g>`}).join('')+'<circle id="pk" r="11" fill="#ff7a1a" stroke="#fff" stroke-width="3" cx="-50" cy="-50"/>'}
+function net(){const p=P[mode];$('net').innerHTML=L[mode].map(([a,b])=>{const x=off[a]||off[b];return `<path d="M${p[a][0]} ${p[a][1]}L${p[b][0]} ${p[b][1]}" stroke="${x?'#3f5458':'#8fd0cf'}" stroke-width="4" ${x?'stroke-dasharray="5 9"':''}/>`}).join('')+p.map((d,i)=>{const s=mode=='cs'&&!i;return `<g class="d" tabindex="0" role="button" aria-pressed="${!off[i]}" aria-label="${d[2]}، ${off[i]?'مطفأ':'يعمل'}" data-i="${i}" transform="translate(${d[0]} ${d[1]})"><rect x="-52" y="-66" width="104" height="132" fill="transparent"/>${s?sv(off[i]):pc(off[i])}<text ${s?'x="82" y="-6"':'y="58"'}>${d[2]}</text>${off[i]?`<text ${s?'x="82" y="18"':'y="80"'} style="fill:#f0cd85">مطفأ</text>`:''}</g>`}).join('')+'<circle id="pk" r="11" fill="#e3b04b" stroke="#fff" stroke-width="3" cx="-50" cy="-50"/>'}
 function status(){const n=Object.values(off).filter(Boolean).length;
  say(mode=='cs'?(off[0]?'الخادم متوقف. أجهزة العملاء تعمل، لكن خدمات الخادم انقطعت عنها كلها. هذا أبرز عيوب المركزية.':n?'العميل المطفأ لا يؤثر في غيره. الخادم ما زال يخدم البقية.':'الأجهزة كلها تتصل بخادم واحد، والملفات محفوظة عنده.'):(n?'لم تتوقف الشبكة. لكن الملفات المحفوظة على الجهاز المطفأ لا يصل إليها أحد.':'لا يوجد خادم. كل جهاز متصل بالبقية، يطلب منها ويقدم لها.'))}
 function tog(i){run++;off[i]=!off[i];net();status();document.querySelector(`#net [data-i="${i}"]`).focus({preventScroll:true})}
